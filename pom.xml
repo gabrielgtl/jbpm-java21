@@ -18,6 +18,9 @@
     <url>http://www.jboss.org/jbpm/</url>
 
     <properties>
+        <!-- Older MVEL versions reference java.lang.Compiler, which was removed in JDK 21. -->
+        <version.org.mvel>2.5.2.Final</version.org.mvel>
+
         <!--
          These properties are used in the database profiles. Some of them must be initialized as empty strings
          so that Maven applies them via filtering.
@@ -152,6 +155,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.openjdk.nashorn</groupId>
+                <artifactId>nashorn-core</artifactId>
+                <version>15.7</version>
+            </dependency>
             <dependency>
                 <groupId>simple-jndi</groupId>
                 <artifactId>simple-jndi</artifactId>

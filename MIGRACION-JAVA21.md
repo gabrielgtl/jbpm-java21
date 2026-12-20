@@ -112,8 +112,8 @@ cargan antes del reactor. Los fallos de resolución se investigan en repositorio
 y settings antes de tocar POMs. Para un despliegue productizado, usar los
 repositorios y artefactos que corresponden a sus coordenadas.
 
-`settings-jboss.xml` está preparado en este clon. Redirige el ID histórico al
-endpoint actual de JBoss y conserva Maven Central. El endpoint histórico
+`settings-jboss.xml` está preparado en este clon. Consulta Maven Central
+primero y redirige el ID histórico al endpoint actual de JBoss. El endpoint histórico
 agotó el tiempo de espera y Central por sí solo carece de dependencias de
 JDocBook y PressGang que el padre carga como extensión. En otro clon, guardá
 este contenido en `.local/settings-jboss.xml`.
@@ -127,6 +127,26 @@ este contenido en `.local/settings-jboss.xml`.
       <url>https://repository.jboss.org/nexus/repository/public/</url>
     </mirror>
   </mirrors>
+  <profiles>
+    <profile>
+      <id>central-first</id>
+      <repositories>
+        <repository>
+          <id>central</id>
+          <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>central</id>
+          <url>https://repo.maven.apache.org/maven2</url>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>central-first</activeProfile>
+  </activeProfiles>
 </settings>
 ```
 
@@ -147,6 +167,40 @@ generación JPA deshabilitada y verificar el valor efectivo de Hibernate
 usuario sin permisos DDL y la comparación de catálogo, que también cubren
 mecanismos externos al ORM.
 
+## Spring Boot después de Java 21
+
+El `kie-parent` comunitario de 7.67.0.Final declara Spring Boot 2.4.9,
+Spring Framework 5.3.14 e Hibernate ORM 5.3.20.Final. Los starters
+`jbpm-spring-boot-starter-basic` y `kie-server-spring-boot-starter-jbpm`
+pertenecen al repositorio `droolsjbpm-integration`, en `kie-spring-boot`. La
+versión efectiva del despliegue se confirma con su POM y sus JAR.
+[POM de KIE](https://repo.maven.apache.org/maven2/org/kie/kie-parent/7.67.0.Final/kie-parent-7.67.0.Final.pom) ·
+[POM de la integración](https://repo.maven.apache.org/maven2/org/kie/kie-spring-boot/7.67.0.Final/kie-spring-boot-7.67.0.Final.pom)
+
+Spring Boot 4.x admite Java 21. Una línea 4.x con soporte vigente es candidata
+para la aplicación, según sus dependencias. Spring Boot 3 ya introdujo el
+cambio a `jakarta.*` para las APIs de Jakarta EE. Spring Boot 3.5 puede servir
+de paso intermedio en una migración existente, con soporte OSS ya finalizado.
+[Requisitos de Spring Boot](https://docs.spring.io/spring-boot/system-requirements.html) ·
+[Guía de Spring Boot 3](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide#jakarta-ee) ·
+[Fin del soporte OSS de 3.5](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/)
+
+- **Aplicación que llama a KIE Server por REST.** Probar la aplicación con el
+  Spring Boot nuevo contra el contrato HTTP existente. Validar autenticación,
+  JSON, errores, reintentos y los endpoints de procesos y tareas. Si usa el
+  cliente Java de KIE, revisar sus dependencias transitivas en la aplicación.
+- **jBPM embebido o KIE Server alojado en Spring Boot.** Hacer una prueba de
+  arranque específica con los starters, Drools JPA, Hibernate, el gestor JTA
+  y el driver del despliegue. El motor 7.67 importa `javax.persistence` y
+  `javax.transaction`. Un port a Jakarta debe preservar mapeos, consultas,
+  transacciones, formatos persistidos e integración de timers. Repetir la
+  matriz de compatibilidad con datos históricos y comprobar cero DDL antes
+  de adoptar esa versión.
+
+La evaluación de Spring Boot empieza con el resultado de la fase 4 de Java 21
+y el modo de despliegue confirmado. Primero probar un proceso persistido y su
+reanudación con la integración propuesta, después repetir la suite acordada.
+
 ## Registrar avances
 
 El 15 de diciembre de 2026 verificamos `mvn -o -N validate` en Java 11 y 21
@@ -156,6 +210,77 @@ cumplir el límite de tres minutos durante la resolución de dependencias. La
 compilación y la suite quedan pendientes. Los logs están en `.local/evidence/`
 como `temurin11-validate.log`, `temurin21-validate.log` y
 `java11-bpmn2-jboss.log`.
+
+El 20 de diciembre de 2026, sobre `4160d19b8` con los cambios locales de
+MVEL 2.5.2.Final, Nashorn 15.7 y la comparación de valores en
+`RuleSetInstanceTest`, pasaron 23 pruebas en Temurin 21 y las mismas 23 en
+Temurin 11 con Maven 3.8.1. Fueron 18 de Flow, dos de Flow Builder que
+ejecutan JavaScript y tres variantes de la tarea BPMN con script Java
+(en memoria, con persistencia y con persistencia y bloqueo). Se usó la
+base de pruebas local. Los datos históricos del despliegue siguen pendientes.
+
+Para reproducir desde el clon con la función anterior y la caché preparada:
+
+```bash
+seleccion='WorkItemTest,WidMVELEvaluatorTest,RuleSetInstanceTest,JavaScriptActionBuilderTest,JavaScriptReturnValueConstraintEvaluatorBuilderTest,StandaloneBPMNProcessTest#testScriptTask*'
+for jdk in 21 11; do
+  run_maven "temurin$jdk" -o -pl jbpm-bpmn2 -am "-Dtest=$seleccion" \
+    -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | tee ".local/evidence/java$jdk-bpmn-script-matrix.log"
+done
+```
+
+Narayana requiere un puerto local para inicializar el datasource de pruebas.
+El asterisco selecciona los tres casos parametrizados de Surefire. Con el
+nombre exacto del método, Surefire 2.22.1 informa cero casos BPMN.
+El perfil Maven de Nashorn se activa según el JDK que ejecuta Maven. Para
+empaquetar Flow y Flow Builder con Java 11 y ejecutar JavaScript en Java 21,
+activamos el perfil explícitamente. En el árbol de comprobación con el mismo
+parche, ejecutamos este comando con `JAVA_HOME` apuntando a Temurin 11,
+`project` apuntando al clon principal y Maven 3.8.1:
+
+```bash
+mvn -B -ntp -s "$project/.local/settings-jboss.xml" -Dmaven.repo.local="$project/.local/m2" \
+  -Pstandalone-nashorn -Djvm="$project/.local/toolchains/temurin21/bin/java" \
+  -pl jbpm-flow-builder -am clean package \
+  -Dtest='JavaScriptActionBuilderTest,JavaScriptReturnValueConstraintEvaluatorBuilderTest,WidMVELEvaluatorTest,RuleSetInstanceTest' \
+  -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Las 16 pruebas pasaron con JVM de tests 21.0.13.1. Después de empaquetar
+repetimos las cuatro clases con JUnitCore en esa JVM, sustituyendo los
+directorios de clases del reactor por sus JAR de producción y de pruebas en
+el classpath de Surefire. Pasaron las mismas 16 pruebas. El despliegue debe
+incluir Nashorn y sus dependencias de runtime. Evidencia local en
+`.local/evidence/build11-test21-online-dec20.log` y
+`.local/evidence/java21-packaged-jars-dec20.log`.
+
+En el clon principal, `run_maven temurin21 -pl jbpm-bpmn2 -am clean test`
+completó los 10 proyectos del reactor en 7 min 33 s. Surefire contabilizó
+1.568 casos, de los cuales pasaron 1.500 y se omitieron 68, con cero fallos
+y cero errores. El módulo BPMN2 aportó 1.103 casos, incluidos 58 omitidos.
+La corrida incluye las dependencias del reactor de BPMN2, entre ellas Flow,
+Flow Builder, persistencia JPA, consultas y auditoría. Evidencia local en
+`.local/evidence/java21-full-bpmn2-dec20-online.log`.
+
+**Reanudación y vuelta atrás en H2 1.4.197 (20 de diciembre de 2026).**
+Compilamos el tag comunitario original `7.67.0.Final` con Temurin 11.
+Tres JVM independientes usaron la misma base en disco y la sesión persistida
+1. El original dejó la instancia 1 esperando una señal con una variable de
+texto aleatoria. La rama migrada en Temurin 21 recuperó el ID y la variable,
+completó esa instancia y dejó la instancia 2 en espera con otro valor. El
+original en Java 11 recuperó y completó la instancia 2. En ambas lecturas se
+envió la señal dos veces y se observó una sola finalización.
+
+Solo la preparación inicial usó creación de esquema. En las dos reanudaciones
+Hibernate usó `hibernate.hbm2ddl.auto=none` y el datasource operó con un
+usuario con permisos de lectura y escritura de filas sobre las nueve tablas.
+La comparación de `SCRIPT NODATA NOSETTINGS` en los tres puntos dio resultados
+idénticos al omitir comentarios de conteo y normalizar el cursor de las
+secuencias. Para repetir localmente, ejecutar `python3 run.py` desde
+`.local/history-lab/`. Cada corrida crea una base nueva. Los logs y catálogos
+verificados están en `.local/history-lab/trial-y3vtzhlb/`. El alcance es un
+proceso de señal con variable de texto en H2. La validación del despliegue
+real requiere sus versiones, modelo, motor de base y copia representativa.
 
 En cada sesión registrar fecha, commit, variante de runtime probada, versión
 de JDK y Maven, comando, resultado, ruta local de evidencia y siguiente paso.
