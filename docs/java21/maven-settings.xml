@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <mirrors>
+    <mirror>
+      <id>jboss-public</id>
+      <mirrorOf>jboss-public-repository-group</mirrorOf>
+      <url>https://repository.jboss.org/nexus/repository/public/</url>
+    </mirror>
+  </mirrors>
+  <profiles>
+    <profile>
+      <id>central-first</id>
+      <repositories>
+        <repository>
+          <id>central</id>
+          <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>central</id>
+          <url>https://repo.maven.apache.org/maven2</url>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>central-first</activeProfile>
+  </activeProfiles>
+</settings>

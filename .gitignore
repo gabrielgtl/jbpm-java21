@@ -33,3 +33,5 @@ db-settings.xml
 .classpath
 .project
 .settings
+# Maven output from the standalone Java 21 consumer example
+/docs/java21/consumidor/target/

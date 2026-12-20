@@ -145,7 +145,11 @@ public class RuleSetInstanceTest extends AbstractBaseTest {
 
         assertThat(targetCaptor.getValue()).isEqualTo(targetName);
         assertThat(valueCaptor.getValue().getClass().getTypeName()).isEqualTo(targetDataType);
-        assertThat(valueCaptor.getValue()).isEqualToComparingFieldByField(targetObject);
+        if (targetObject instanceof MyDataObject) {
+            assertThat(valueCaptor.getValue()).isEqualToComparingFieldByField(targetObject);
+        } else {
+            assertThat(valueCaptor.getValue()).isEqualTo(targetObject);
+        }
     }
 
     public static class MyDataObject {
