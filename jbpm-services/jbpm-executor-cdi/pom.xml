@@ -200,5 +200,14 @@
         <filtering>true</filtering>
       </testResource>
     </testResources>
+    <plugins>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Weld 3.1 (Arquillian Weld SE) opens ClassLoader.defineClass reflectively; JDK 16+ needs this. -->
+          <argLine>-Xmx1024m -Dfile.encoding=UTF-8 --add-opens java.base/java.lang=ALL-UNNAMED</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 </project>

@@ -20,7 +20,6 @@ import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -167,10 +166,8 @@ public class ServicesAwareAuditEventBuilderTest extends AbstractKieServicesBaseT
     private void enableSetInitiator(ServicesAwareAuditEventBuilder builder) {
         try {
             Field allowSetInitiatorField = builder.getClass().getDeclaredField("allowSetInitiator");
+            // Instance final field: setAccessible is enough. Field.modifiers no longer exists on JDK 12+.
             allowSetInitiatorField.setAccessible(true);
-            Field modifiersField = Field.class.getDeclaredField("modifiers");
-            modifiersField.setAccessible(true);
-            modifiersField.setInt(allowSetInitiatorField, allowSetInitiatorField.getModifiers() & ~Modifier.FINAL);
             allowSetInitiatorField.set(builder, Boolean.TRUE);
         } catch (NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException ex) {
             // Tests will misbehave
