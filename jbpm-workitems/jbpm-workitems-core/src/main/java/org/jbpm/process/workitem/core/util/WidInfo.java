@@ -15,6 +15,7 @@
  */
 package org.jbpm.process.workitem.core.util;
 
+import java.lang.annotation.AnnotationTypeMismatchException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -113,7 +114,7 @@ public class WidInfo {
                 }
             }
 
-            this.serviceInfo = new InternalServiceInfo(wid.serviceInfo());
+            this.serviceInfo = new InternalServiceInfo(serviceInfoOf(wid));
         }
     }
 
@@ -254,6 +255,27 @@ public class WidInfo {
 
         public void setVersion(String version) {
             this.version = version;
+        }
+    }
+
+    /**
+     * Returns {@code wid.serviceInfo()}. Since JDK 17, an annotation obtained from javac during annotation
+     * processing throws {@link AnnotationTypeMismatchException} when this nested annotation element keeps its
+     * declared default ({@code default @WidService}). In that case the declared default is returned, read from
+     * the annotation type through core reflection.
+     */
+    public static WidService serviceInfoOf(Wid wid) {
+        try {
+            return wid.serviceInfo();
+        } catch (AnnotationTypeMismatchException e) {
+            if (!"serviceInfo".equals(e.element().getName())) {
+                throw e;
+            }
+            try {
+                return (WidService) Wid.class.getMethod("serviceInfo").getDefaultValue();
+            } catch (NoSuchMethodException nsme) {
+                throw new IllegalStateException(nsme);
+            }
         }
     }
 
