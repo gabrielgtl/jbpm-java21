@@ -15,9 +15,12 @@ archivos `META-INF/maven/*/*/pom.properties` suelen incluir `groupId`,
 del datasource y qué componente administra las transacciones y los timers.
 
 Este clon proviene de [kiegroup/jbpm](https://github.com/kiegroup/jbpm), con el
-remoto `upstream` y la rama local `migration/java21` sobre el tag comunitario
-`7.67.0.Final` (`2e569bdcbe564c90167c86c5091273de629aed1b`). Es una base
-provisional. Red Hat documenta que RHPAM 7.13 incorpora jBPM 7.67 con parches
+remoto `upstream`. La rama `migration/java21-7.74.1` parte del tag comunitario
+`7.74.1.Final`, la versión que usa el proyecto consumidor (fase 0 cerrada para
+la versión; falta el inventario de despliegue). Los módulos de jBPM se publican
+como `7.74.1.Final-java21` y el BOM `jbpm-java21-bom` los fija para los
+consumidores. La rama `migration/java21` conserva el trabajo anterior sobre
+`7.67.0.Final` (`2e569bdcbe564c90167c86c5091273de629aed1b`). Red Hat documenta que RHPAM 7.13 incorpora jBPM 7.67 con parches
 propios y que su matriz de JVM incluye Java 8 y 11.
 [Componentes de RHPAM 7](https://access.redhat.com/articles/3463751) ·
 [Configuraciones soportadas](https://access.redhat.com/kb/3405381) ·
@@ -281,6 +284,33 @@ secuencias. Para repetir localmente, ejecutar `python3 run.py` desde
 verificados están en `.local/history-lab/trial-y3vtzhlb/`. El alcance es un
 proceso de señal con variable de texto en H2. La validación del despliegue
 real requiere sus versiones, modelo, motor de base y copia representativa.
+
+**Rebase a 7.74.1.Final y versión propia (22 de diciembre de 2026).** El
+proyecto consumidor usa `7.74.1.Final`, así que la rama
+`migration/java21-7.74.1` parte de ese tag con los dos commits de migración
+aplicados sin conflictos. 7.74.1 sigue trayendo MVEL 2.4.15.Final, por lo que
+el override a 2.5.2.Final sigue siendo necesario. Con JDK 21.0.9 y Maven 3.8.1,
+`-pl jbpm-bpmn2 -am clean test` contabilizó 1.577 casos, 68 omitidos y dos
+fallos en `BPMN2XMLTest`. Esos dos fallos comparan el mensaje del parser XML en
+inglés y el sistema estaba en español; con
+`JAVA_TOOL_OPTIONS="-Duser.language=en -Duser.country=US"` pasan.
+
+Con Maven 3.9.12 el build se corta en `jbpm-flow` porque la regla
+`no-managed-deps` (EnforceManagedDepsRule, configurada por `kie-parent`) no
+reconoce la gestión de `nashorn-core`. Con Maven 3.8.1 la misma fase pasa. Hasta
+actualizar esa regla, el fork requiere Maven 3.8.x.
+
+Después los módulos pasaron a `7.74.1.Final-java21`. El pom raíz declara su
+versión y fija con `${project.version}` los 101 artefactos del reactor que
+gestiona `jbpm-bom`, por encima de los imports de BOM. Drools y KIE siguen en
+`7.74.1.Final`. El BOM `jbpm-java21-bom` no tiene padre y se instala aparte
+con `-f`: dentro del reactor, `enforce-plugin-versions` falla en el pom raíz.
+La misma selección con `clean install` y locale en inglés pasó sin fallos
+(1.577 casos, 68 omitidos). El consumidor de `docs/java21/consumidor`, que
+importa el BOM y declara `jbpm-bpmn2` sin versión, pasó su prueba, y su
+`dependency:tree` solo muestra `org.jbpm:*:7.74.1.Final-java21`, sin JAR de
+jBPM de Maven Central. Falta repetir la prueba de reanudación y rollback sobre
+7.74.1 y con la base del despliegue real.
 
 En cada sesión registrar fecha, commit, variante de runtime probada, versión
 de JDK y Maven, comando, resultado, ruta local de evidencia y siguiente paso.
