@@ -8,10 +8,9 @@ Central. Drools y KIE siguen en `7.74.1.Final` desde Central.
 
 ## 1. Preparar el entorno
 
-Instalá Git, un JDK 21 y Maven. El entorno probado fue Temurin 21 y Apache
-Maven 3.8.1. Usá Maven 3.8.x: con Maven 3.9 la regla `no-managed-deps` que
-configura `kie-parent` (EnforceManagedDepsRule) rechaza la dependencia de
-Nashorn aunque esté gestionada. Configurá `JAVA_HOME` y verificá con
+Instalá Git, un JDK 21 y Maven. El reactor completo se probó con JDK 21 y
+Apache Maven 3.9.12, y la selección de BPMN2 también con Maven 3.8.1.
+Configurá `JAVA_HOME` y verificá con
 `mvn -version` que Maven esté ejecutándose con Java 21. La primera instalación necesita acceso a los
 repositorios de dependencias. En una red corporativa usá los mirrors, proxy y
 credenciales aprobados en tus settings de Maven. El archivo
@@ -56,9 +55,7 @@ instala el BOM del fork, el motor BPMN y los módulos del reactor que necesita. 
 ejecuta una prueba consumiendo esos artefactos desde un POM independiente.
 Comprueba JavaScript, MVEL y que un proceso BPMN llegue al estado completado.
 Para ejecutar además la suite del motor, repetí el primer comando sustituyendo
-`-DskipTests install` por `clean test`. `BPMN2XMLTest` compara mensajes del
-parser XML en inglés: con un sistema en otro idioma, ejecutá la suite con
-`JAVA_TOOL_OPTIONS="-Duser.language=en -Duser.country=US"`.
+`-DskipTests install` por `clean test`.
 
 ## 3. Consumirlo desde tu proyecto
 
@@ -112,6 +109,11 @@ ampliación requiere sus propias pruebas. Si tu aplicación solo llama a KIE
 Server por REST, el motor corre en el servidor; cambiar el POM del cliente
 por sí solo no actualiza ese servidor. Compará las coordenadas si encontrás
 un starter Spring Boot o versiones con sufijo `-redhat-`.
+
+Si tu aplicación usa los servicios CDI de jBPM (`jbpm-services-cdi`,
+`jbpm-executor-cdi`) con Weld 3.1 fuera de un servidor de aplicaciones,
+arrancá la JVM con `--add-opens java.base/java.lang=ALL-UNNAMED`. Weld abre
+`ClassLoader.defineClass` por reflexión y Java 16+ lo bloquea por defecto.
 
 ## 4. Probar un proceso propio y volver al setup anterior
 

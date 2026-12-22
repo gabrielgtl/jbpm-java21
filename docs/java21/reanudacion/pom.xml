@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>local</groupId>
+  <artifactId>jbpm-reanudacion</artifactId>
+  <version>1</version>
+  <description>Resume/rollback lab: only used to compute the classpath of each jBPM variant.</description>
+  <properties>
+    <jbpm.version>7.74.1.Final-java21</jbpm.version>
+    <kie.version>7.74.1.Final</kie.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.jbpm</groupId>
+      <artifactId>jbpm-test</artifactId>
+      <version>${jbpm.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.kie</groupId>
+      <artifactId>kie-test-util</artifactId>
+      <version>${kie.version}</version>
+    </dependency>
+  </dependencies>
+</project>

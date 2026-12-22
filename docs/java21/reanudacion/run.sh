@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Resume/rollback lab: original jBPM 7.74.1.Final (Java 11) -> fork 7.74.1.Final-java21 (Java 21)
+# -> original again, three JVMs over one H2 file database. See README.md next to this script.
+#
+# Environment (defaults match the clone's .local/ layout):
+#   JDK_ORIGINAL  JDK that runs the community release      (.local/toolchains/temurin11)
+#   JDK_FORK      JDK that runs the fork                    ($JAVA_HOME)
+#   MVN           Maven used to compute both classpaths     (.local/toolchains/apache-maven-3.8.1/bin/mvn)
+#   SETTINGS      Maven settings                            (docs/java21/maven-settings.xml)
+#   REPO          local Maven repository holding the fork   (.local/m2)
+#   LAB_DIR       where trial-* folders are created         (.local/reanudacion)
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/../../.." && pwd)"
+JDK_ORIGINAL="${JDK_ORIGINAL:-$root/.local/toolchains/temurin11}"
+JDK_FORK="${JDK_FORK:-${JAVA_HOME:?set JAVA_HOME or JDK_FORK to a JDK 21}}"
+MVN="${MVN:-$root/.local/toolchains/apache-maven-3.8.1/bin/mvn}"
+SETTINGS="${SETTINGS:-$root/docs/java21/maven-settings.xml}"
+REPO="${REPO:-$root/.local/m2}"
+LAB_DIR="${LAB_DIR:-$root/.local/reanudacion}"
+
+mkdir -p "$LAB_DIR"
+work="$(mktemp -d "$LAB_DIR/trial-XXXXXX")"
+echo "trial: $work"
+
+classpath() {
+  "$MVN" -q -B -ntp -s "$SETTINGS" "-Dmaven.repo.local=$REPO" -f "$here/pom.xml" \
+    dependency:build-classpath "-Djbpm.version=$1" "-Dmdep.outputFile=$2"
+}
+classpath 7.74.1.Final "$work/cp-original.txt"
+classpath 7.74.1.Final-java21 "$work/cp-fork.txt"
+
+# Each variant must see only its own jBPM jars.
+if tr ':' '\n' < "$work/cp-fork.txt" | grep -E '/org/jbpm/.*-7\.74\.1\.Final\.jar$'; then
+  echo "FAIL: fork classpath contains community jBPM jars"; exit 1
+fi
+if tr ':' '\n' < "$work/cp-original.txt" | grep -E 'Final-java21'; then
+  echo "FAIL: original classpath contains fork jars"; exit 1
+fi
+
+mkdir -p "$work/classes" "$work/run"
+"$JDK_FORK/bin/javac" --release 11 -nowarn -cp "$(cat "$work/cp-fork.txt")" -d "$work/classes" \
+  "$here/src/main/java/lab/Lab.java"
+cp "$here"/src/main/resources/* "$work/classes/"
+
+step() {  # jdk classpath-file step label
+  echo "=== $4"
+  "$1/bin/java" -cp "$work/classes:$(cat "$2")" lab.Lab "$3" "$work/run" "$4" 2>&1 | tee "$work/$4.log"
+}
+step "$JDK_ORIGINAL" "$work/cp-original.txt" prepare original-java11
+step "$JDK_FORK"     "$work/cp-fork.txt"     resume  fork-java21
+step "$JDK_ORIGINAL" "$work/cp-original.txt" resume  original-java11-back
+
+# Schema must not change: drop row-count comments, ignore sequence cursors.
+normalize() { grep -v '^-- ' "$1" | sed -E 's/(START WITH|RESTART WITH) [0-9]+/\1 N/g'; }
+normalize "$work/run/schema-original-java11.sql"       > "$work/schema-1.sql"
+normalize "$work/run/schema-fork-java21.sql"           > "$work/schema-2.sql"
+normalize "$work/run/schema-original-java11-back.sql"  > "$work/schema-3.sql"
+diff -u "$work/schema-1.sql" "$work/schema-2.sql"
+diff -u "$work/schema-1.sql" "$work/schema-3.sql"
+echo "schema unchanged across the three steps ($(wc -l < "$work/schema-1.sql") lines)"
+echo "ALL STEPS OK: $work"
