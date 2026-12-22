@@ -59,19 +59,6 @@
         <sonar.exclusions>**/JBPMMessages.java</sonar.exclusions>
       </properties>
     </profile>
-    <profile>
-      <id>standalone-nashorn</id>
-      <activation>
-        <jdk>[15,)</jdk>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>org.openjdk.nashorn</groupId>
-          <artifactId>nashorn-core</artifactId>
-          <scope>runtime</scope>
-        </dependency>
-      </dependencies>
-    </profile>
   </profiles>
 
   <build>
@@ -107,6 +94,14 @@
   </build>
 
   <dependencies>
+    <!-- JDK 15+ removed the built-in JavaScript engine used by script tasks and constraints. Declared
+         unconditionally, not in a JDK-activated profile: a consumer built with an older JDK still gets it
+         at runtime on Java 21, and the enforcer's no-managed-deps rule accepts it on Maven 3.9. -->
+    <dependency>
+      <groupId>org.openjdk.nashorn</groupId>
+      <artifactId>nashorn-core</artifactId>
+      <scope>runtime</scope>
+    </dependency>
     <dependency>
       <groupId>org.kie</groupId>
       <artifactId>kie-api</artifactId>
