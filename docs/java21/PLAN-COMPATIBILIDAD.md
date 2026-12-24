@@ -160,7 +160,7 @@ Central no están en este repositorio.
 | --- | --- | --- |
 | Flags de la JVM | Temurin 21.0.13.1 no arranca con `-XX:+UseConcMarkSweepGC`, `-XX:+AggressiveOpts` ni `-XX:+PrintGCDateStamps` (`Unrecognized VM option`). El JDK 21 por defecto de esta máquina es JBR, la build de JetBrains, que trae `IgnoreUnrecognizedVMOptions=true` y arranca con cualquier flag | Probar los flags del original con la build de JDK 21 que va a producción |
 | Build del JDK | Las dos corridas del reactor usaron JBR 21.0.9; la instalación, el consumidor y el laboratorio, Temurin 21.0.13.1. Entre builds cambian la tzdata, la tabla interna de `ZoneInfo` que guarda XStream y valores por defecto como `IgnoreUnrecognizedVMOptions` | Hacer la fase 4 y la CI con la build de producción |
-| CI | `.github/workflows/pull_request.yml` corre la build-chain de kiegroup con JDK 8 y 11 y Maven 3.8.1, sobre la configuración de `droolsjbpm-build-bootstrap`. No prueba Java 21, y en Java 8 los artefactos del fork no cargan Nashorn 15.7 | Un workflow propio del fork, descrito en la [etapa 5](#5-ci-y-publicación) |
+| CI | El workflow heredado corría la build-chain de kiegroup con JDK 8 y 11 y Maven 3.8.1. En el fork arma la URL de su definición con el dueño del fork, `<dueño>/droolsjbpm-build-bootstrap`, que no existe, y falla con `Invalid definition file`. Con la de kiegroup construiría sus ramas `main`, y en Java 8 los artefactos del fork no cargan Nashorn 15.7 | Reemplazado por un workflow propio, descrito en la [etapa 5](#5-ci-y-publicación). Falta verlo pasar en GitHub |
 | JaCoCo | `kie-parent` fija 0.8.5; Java 21 se soporta desde 0.8.11 | Solo si se mide cobertura en Java 21 |
 
 ## Plan
@@ -253,21 +253,26 @@ números descrito en [Riesgos](#riesgos-a-cubrir-con-datos-reales).
 
 ### 5. CI y publicación
 
-Un workflow propio del fork, sin la build-chain de kiegroup, con la build de
-JDK 21 de producción y Maven 3.9.12:
+`.github/workflows/pull_request.yml` reemplaza la build-chain de kiegroup. En
+cada PR, en cada push a `migration/**` y a pedido, corre con Temurin 21 y
+Maven 3.9.12, cuya suma SHA-512 verifica, los mismos comandos que pasaron en
+local:
 
 ```bash
 settings=docs/java21/maven-settings.xml
 mvn -B -ntp -s "$settings" -fae -Dintegration-tests test
-mvn -B -ntp -s "$settings" -f jbpm-java21-bom/pom.xml install
 mvn -B -ntp -s "$settings" -DskipTests install
+mvn -B -ntp -s "$settings" -f jbpm-java21-bom/pom.xml install
 mvn -B -ntp -s "$settings" -f docs/java21/consumidor/pom.xml clean test
 ```
 
-Sumá un job con JDK 11 que corra el primer comando, como referencia del
-original. La publicación sigue la fase 5 de la guía de migración.
+Si algo falla, guarda los reportes de Surefire como artefacto. Si la
+producción usa otra build de JDK 21, cambiá `distribution` en el workflow.
+Un job con JDK 11 como referencia del original queda para cuando la suite del
+fork esté verificada en ese JDK. La publicación sigue la fase 5 de la guía de
+migración.
 
-**Criterio de salida:** CI verde en Java 21 y 11 en cada PR de la rama.
+**Criterio de salida:** CI verde en cada PR de la rama.
 
 ## Evidencia
 
