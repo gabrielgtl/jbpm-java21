@@ -1,6 +1,6 @@
 # jBPM 7.74.1 con Jakarta y Spring Boot 3
 
-Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada en `4f2bbe215`. El trabajo queda local y sin publicar. La versión del fork es `7.74.1.Final-java21-jakarta`. El objetivo es ejecutar el motor embebido en Java 21 y conservar los datos del jBPM original.
+Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada en `4f2bbe215`. La versión del fork es `7.74.1.Final-java21-jakarta`. El objetivo es ejecutar el motor embebido en Java 21 y conservar los datos del jBPM original.
 
 ## Estado al cierre
 
