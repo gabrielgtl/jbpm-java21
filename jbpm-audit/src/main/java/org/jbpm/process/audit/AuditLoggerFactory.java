@@ -18,8 +18,8 @@ package org.jbpm.process.audit;
 
 import java.util.Map;
 
-import javax.jms.ConnectionFactory;
-import javax.jms.Queue;
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.Queue;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
@@ -54,8 +54,8 @@ public class AuditLoggerFactory {
      * <bold>JMS</bold>
      * <ul>
      * <li>jbpm.audit.jms.transacted - determines if JMS session is transacted or not - default true - type Boolean</li>
-     * <li>jbpm.audit.jms.connection.factory - connection factory instance - type javax.jms.ConnectionFactory</li>
-     * <li>jbpm.audit.jms.queue - JMS queue instance - type javax.jms.Queue</li>
+     * <li>jbpm.audit.jms.connection.factory - connection factory instance - type jakarta.jms.ConnectionFactory</li>
+     * <li>jbpm.audit.jms.queue - JMS queue instance - type jakarta.jms.Queue</li>
      * <li>jbpm.audit.jms.connection.factory.jndi - JNDI name of the connection factory to look up - type String</li>
      * <li>jbpm.audit.jms.queue.jndi - JNDI name of the queue to look up - type String</li>
      * </ul>
@@ -134,8 +134,8 @@ public class AuditLoggerFactory {
      * Supported parameters are as follows:
      * <ul>
      * <li>jbpm.audit.jms.transacted - determines if JMS session is transacted or not - default true - type Boolean</li>
-     * <li>jbpm.audit.jms.connection.factory - connection factory instance - type javax.jms.ConnectionFactory</li>
-     * <li>jbpm.audit.jms.queue - JMS queue instance - type javax.jms.Queue</li>
+     * <li>jbpm.audit.jms.connection.factory - connection factory instance - type jakarta.jms.ConnectionFactory</li>
+     * <li>jbpm.audit.jms.queue - JMS queue instance - type jakarta.jms.Queue</li>
      * <li>jbpm.audit.jms.connection.factory.jndi - JNDI name of the connection factory to look up - type String</li>
      * <li>jbpm.audit.jms.queue.jndi - JNDI name of the queue to look up - type String</li>
      * </ul>

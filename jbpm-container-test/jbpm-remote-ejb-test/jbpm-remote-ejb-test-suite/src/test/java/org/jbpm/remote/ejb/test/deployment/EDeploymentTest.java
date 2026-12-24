@@ -16,7 +16,7 @@
 
 package org.jbpm.remote.ejb.test.deployment;
 
-import javax.ejb.EJBException;
+import jakarta.ejb.EJBException;
 
 import org.assertj.core.api.Assertions;
 

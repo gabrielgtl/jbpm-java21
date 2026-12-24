@@ -25,7 +25,7 @@ import static org.jbpm.query.QueryBuilderCoverageTestUtil.afterClass;
 import static org.jbpm.query.QueryBuilderCoverageTestUtil.beforeClass;
 import static org.jbpm.query.QueryBuilderCoverageTestUtil.queryBuilderCoverageTest;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.persistence.correlation.JPACorrelationKeyFactory;
 import org.jbpm.process.audit.JPAAuditLogService;

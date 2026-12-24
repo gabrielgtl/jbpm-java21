@@ -19,7 +19,7 @@ package org.jbpm.test.container.test.ejbservices;
 import java.util.Collection;
 import java.util.Map;
 
-import javax.ejb.EJB;
+import jakarta.ejb.EJB;
 
 import org.assertj.core.api.Assertions;
 import org.jbpm.test.container.AbstractEJBServicesTest;

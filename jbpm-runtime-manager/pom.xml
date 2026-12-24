@@ -3,7 +3,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
 
   <artifactId>jbpm-runtime-manager</artifactId>
@@ -66,6 +66,16 @@
       <artifactId>kie-api</artifactId>
     </dependency>
     <dependency>
+      <groupId>javax.inject</groupId>
+      <artifactId>javax.inject</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>javax.enterprise</groupId>
+      <artifactId>cdi-api</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
       <groupId>org.kie</groupId>
       <artifactId>kie-ci</artifactId>
       <optional>true</optional>
@@ -117,8 +127,8 @@
           <artifactId>javax.el-api</artifactId>
         </exclusion>
         <exclusion>
-          <groupId>javax.interceptor</groupId>
-          <artifactId>javax.interceptor-api</artifactId>
+          <groupId>jakarta.interceptor</groupId>
+          <artifactId>jakarta.interceptor-api</artifactId>
         </exclusion>
       </exclusions>
     </dependency>
@@ -169,12 +179,7 @@
 
     <!--  Test: persistence -->
     <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <scope>test</scope>
     </dependency>
@@ -190,7 +195,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss</groupId>
-      <artifactId>jboss-transaction-spi-jakarta</artifactId>
+      <artifactId>jboss-transaction-spi</artifactId>
       <scope>test</scope>
     </dependency>
   
@@ -280,17 +285,17 @@
             <Import-Package>
               !org.jbpm.runtime.manager*,
               javassist.util.proxy;resolution:=optional,
-              javax.enterprise.context,
-              javax.enterprise.context.spi,
-              javax.enterprise.inject,
-              javax.enterprise.inject.spi,
-              javax.enterprise.util,
-              javax.inject,
+              jakarta.enterprise.context,
+              jakarta.enterprise.context.spi,
+              jakarta.enterprise.inject,
+              jakarta.enterprise.inject.spi,
+              jakarta.enterprise.util,
+              jakarta.inject,
               javax.naming,
-              javax.persistence,
+              jakarta.persistence,
               javax.xml,
-              javax.xml.bind,
-              javax.xml.bind.annotation,
+              jakarta.xml.bind,
+              jakarta.xml.bind.annotation,
               javax.xml.validation,
               org.apache.commons.lang3,
               org.drools.compiler.kie.builder.impl,

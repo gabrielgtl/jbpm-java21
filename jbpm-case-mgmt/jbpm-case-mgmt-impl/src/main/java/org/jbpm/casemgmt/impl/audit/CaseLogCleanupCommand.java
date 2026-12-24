@@ -20,7 +20,7 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.executor.commands.LogCleanupCommand;
 import org.jbpm.executor.impl.jpa.ExecutorJPAAuditService;

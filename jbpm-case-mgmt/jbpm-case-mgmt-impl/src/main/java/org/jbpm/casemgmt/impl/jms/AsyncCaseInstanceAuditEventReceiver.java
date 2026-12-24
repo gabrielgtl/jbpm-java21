@@ -33,14 +33,14 @@ import static org.kie.soup.xstream.XStreamUtils.createTrustingXStream;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageListener;
-import javax.jms.TextMessage;
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.NoResultException;
-import javax.persistence.NonUniqueResultException;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.jms.MessageListener;
+import jakarta.jms.TextMessage;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.NonUniqueResultException;
 
 import org.jbpm.casemgmt.api.audit.CaseFileData;
 import org.jbpm.casemgmt.impl.audit.CaseFileDataLog;

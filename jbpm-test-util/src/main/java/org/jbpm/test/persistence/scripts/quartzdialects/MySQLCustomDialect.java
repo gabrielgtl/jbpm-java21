@@ -18,12 +18,14 @@ package org.jbpm.test.persistence.scripts.quartzdialects;
 
 import java.sql.Types;
 
-import org.hibernate.dialect.MySQL57Dialect;
+import org.hibernate.dialect.MySQLDialect;
 
-public class MySQLCustomDialect extends MySQL57Dialect{
+public class MySQLCustomDialect extends MySQLDialect{
     
-    public MySQLCustomDialect() {
-        registerColumnType(Types.BLOB, "blob");
-        registerColumnType(Types.BOOLEAN, "varchar(1)");
+    @Override
+    protected String columnType(int code) {
+        if (code == Types.BLOB) return "blob";
+        if (code == Types.BOOLEAN) return "varchar(1)";
+        return super.columnType(code);
     }
 }

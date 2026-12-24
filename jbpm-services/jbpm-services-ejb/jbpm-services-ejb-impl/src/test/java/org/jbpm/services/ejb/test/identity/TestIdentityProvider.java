@@ -19,7 +19,7 @@ package org.jbpm.services.ejb.test.identity;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import org.kie.internal.identity.IdentityProvider;
 

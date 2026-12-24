@@ -16,8 +16,8 @@
 
 package org.jbpm.executor.cdi;
 
-import javax.inject.Inject;
-import javax.persistence.Persistence;
+import jakarta.inject.Inject;
+import jakarta.persistence.Persistence;
 
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit.Arquillian;
@@ -60,8 +60,8 @@ public class CDISimpleExecutorTest extends BasicExecutorBaseTest {
                 .addAsManifestResource("META-INF/persistence.xml", ArchivePaths.create("persistence.xml"))
                 .addAsManifestResource("META-INF/Executor-orm.xml", ArchivePaths.create("Executor-orm.xml"))
                 .addAsManifestResource("META-INF/beans.xml", ArchivePaths.create("beans.xml"))
-        		.addAsManifestResource("META-INF/javax.enterprise.inject.spi.Extension", 
-        				"services/javax.enterprise.inject.spi.Extension");
+                .addAsManifestResource("META-INF/jakarta.enterprise.inject.spi.Extension",
+                        "services/jakarta.enterprise.inject.spi.Extension");
 
     }
 

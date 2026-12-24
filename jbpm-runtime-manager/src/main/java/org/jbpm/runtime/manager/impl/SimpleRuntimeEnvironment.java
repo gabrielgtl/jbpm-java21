@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.drools.core.builder.conf.impl.DecisionTableConfigurationImpl;
 import org.drools.core.impl.EnvironmentFactory;

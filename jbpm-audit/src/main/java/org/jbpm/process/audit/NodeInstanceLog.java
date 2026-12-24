@@ -19,16 +19,15 @@ package org.jbpm.process.audit;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 import org.jbpm.process.audit.event.AuditEvent;
 
@@ -37,14 +36,13 @@ import org.jbpm.process.audit.event.AuditEvent;
                                         @Index(name = "IDX_NInstLog_nodeType", columnList = "nodeType"),
                                         @Index(name = "IDX_NInstLog_pId", columnList = "processId"),
                                         @Index(name = "IDX_NInstLog_workItemId", columnList = "workItemId")})
-@SequenceGenerator(name="nodeInstanceLogIdSeq", sequenceName="NODE_INST_LOG_ID_SEQ", allocationSize=1)
 public class NodeInstanceLog implements Serializable, AuditEvent, org.kie.api.runtime.manager.audit.NodeInstanceLog {
    
 	
 	private static final long serialVersionUID = 510l;
 	
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="nodeInstanceLogIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
     
     private long processInstanceId;

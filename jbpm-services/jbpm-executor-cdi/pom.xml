@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-services</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
   <artifactId>jbpm-executor-cdi</artifactId>
   <name>jBPM :: Executor Service CDI add-ons</name>
@@ -86,8 +86,8 @@
           <artifactId>javax.el-api</artifactId>
         </exclusion>
         <exclusion>
-          <groupId>javax.interceptor</groupId>
-          <artifactId>javax.interceptor-api</artifactId>
+          <groupId>jakarta.interceptor</groupId>
+          <artifactId>jakarta.interceptor-api</artifactId>
         </exclusion>
       </exclusions>
     </dependency>
@@ -122,7 +122,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss.arquillian.container</groupId>
-      <artifactId>arquillian-weld-se-embedded-1.1</artifactId>
+      <artifactId>arquillian-weld-embedded</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -144,13 +144,7 @@
     </dependency>
 
     <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <scope>test</scope>
-      <optional>true</optional>
-    </dependency>
-    <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <scope>test</scope>
       <optional>true</optional>
@@ -173,7 +167,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss</groupId>
-      <artifactId>jboss-transaction-spi-jakarta</artifactId>
+      <artifactId>jboss-transaction-spi</artifactId>
       <scope>test</scope>
       <optional>true</optional>
     </dependency>
@@ -204,7 +198,7 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
-          <!-- Weld 3.1 (Arquillian Weld SE) opens ClassLoader.defineClass reflectively; JDK 16+ needs this. -->
+          <!-- Weld (embedded by Arquillian) opens ClassLoader.defineClass reflectively; JDK 16+ needs this. -->
           <argLine>-Xmx1024m -Dfile.encoding=UTF-8 --add-opens java.base/java.lang=ALL-UNNAMED</argLine>
         </configuration>
       </plugin>

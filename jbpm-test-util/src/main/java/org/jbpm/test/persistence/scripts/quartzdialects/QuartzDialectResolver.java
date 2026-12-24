@@ -44,6 +44,9 @@ public class QuartzDialectResolver implements DialectResolver {
 
     @Override
     public Dialect resolveDialect(DialectResolutionInfo info){
+        if ("H2".equals(info.getDatabaseName()) && info.getDatabaseMajorVersion() < 2) {
+            return new org.hibernate.community.dialect.H2LegacyDialect();
+        }
         return DIALECT_BY_NAME.get(info.getDatabaseName());
     }
 }

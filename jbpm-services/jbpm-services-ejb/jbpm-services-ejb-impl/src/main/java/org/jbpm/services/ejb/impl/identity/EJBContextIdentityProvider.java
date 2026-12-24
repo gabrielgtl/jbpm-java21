@@ -19,7 +19,7 @@ package org.jbpm.services.ejb.impl.identity;
 import java.util.Collections;
 import java.util.List;
 
-import javax.ejb.EJBContext;
+import jakarta.ejb.EJBContext;
 
 import org.kie.internal.identity.IdentityProvider;
 

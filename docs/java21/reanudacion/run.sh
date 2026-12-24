@@ -29,7 +29,16 @@ classpath() {
     dependency:build-classpath "-Djbpm.version=$1" "-Dmdep.outputFile=$2"
 }
 classpath 7.74.1.Final "$work/cp-original.txt"
-classpath 7.74.1.Final-java21 "$work/cp-fork.txt"
+if [[ "${JAKARTA:-0}" == 1 ]]; then
+  boot="$root/jakarta/lab"
+  "$MVN" -q -B -ntp -s "$SETTINGS" "-Dmaven.repo.local=$REPO" -f "$boot/pom.xml" \
+    org.apache.maven.plugins:maven-dependency-plugin:3.1.1:build-classpath "-Dmdep.outputFile=$work/cp-fork.txt"
+  if tr ':' '\n' < "$work/cp-fork.txt" | grep -E '/(javax[.]persistence-api-.*|hibernate-core-5.*|drools-persistence-(jpa|api)-7[.]74[.]1[.]Final|jbpm-[^/]+-java21)[.]jar$'; then
+    echo "FAIL: legacy persistence in the Boot 3 classpath"; exit 1
+  fi
+else
+  classpath 7.74.1.Final-java21 "$work/cp-fork.txt"
+fi
 
 # Each variant must see only its own jBPM jars.
 if tr ':' '\n' < "$work/cp-fork.txt" | grep -E '/org/jbpm/.*-7\.74\.1\.Final\.jar$'; then
@@ -40,16 +49,31 @@ if tr ':' '\n' < "$work/cp-original.txt" | grep -E 'Final-java21'; then
 fi
 
 mkdir -p "$work/classes" "$work/run"
-"$JDK_FORK/bin/javac" --release 11 -nowarn -cp "$(cat "$work/cp-fork.txt")" -d "$work/classes" \
+"$JDK_FORK/bin/javac" --release 11 -nowarn -cp "$(cat "$work/cp-original.txt")" -d "$work/classes" \
   "$here/src/main/java/lab/Lab.java"
 cp "$here"/src/main/resources/* "$work/classes/"
 
-step() {  # jdk classpath-file step label
+if [[ "${JAKARTA:-0}" == 1 ]]; then
+  mkdir "$work/boot"
+  # Compile identical checks against the two incompatible persistence APIs.
+  sed -e 's/import javax.persistence/import jakarta.persistence/' \
+      -e 's/org.hibernate.dialect.H2Dialect/org.hibernate.community.dialect.H2LegacyDialect/' \
+      "$here/src/main/java/lab/Lab.java" > "$work/Lab.java"
+  "$JDK_FORK/bin/javac" --release 21 -proc:none -cp "$(cat "$work/cp-fork.txt")" \
+      -d "$work/boot" "$work/Lab.java" "$boot/BootLab.java"
+  cp "$here"/src/main/resources/* "$work/boot/"
+fi
+
+step() {  # jdk classpath-file step label [classes] [main]
   echo "=== $4"
-  "$1/bin/java" -cp "$work/classes:$(cat "$2")" lab.Lab "$3" "$work/run" "$4" 2>&1 | tee "$work/$4.log"
+  (cd "$work" && "$1/bin/java" -cp "$work/${5:-classes}:$(cat "$2")" "${6:-lab.Lab}" "$3" "$work/run" "$4") 2>&1 | tee "$work/$4.log"
 }
 step "$JDK_ORIGINAL" "$work/cp-original.txt" prepare original-java11
-step "$JDK_FORK"     "$work/cp-fork.txt"     resume  fork-java21
+if [[ "${JAKARTA:-0}" == 1 ]]; then
+  step "$JDK_FORK" "$work/cp-fork.txt" resume fork-java21 boot lab.BootLab
+else
+  step "$JDK_FORK" "$work/cp-fork.txt" resume fork-java21
+fi
 step "$JDK_ORIGINAL" "$work/cp-original.txt" resume  original-java11-back
 
 # Schema must not change: drop row-count comments, ignore sequence cursors.

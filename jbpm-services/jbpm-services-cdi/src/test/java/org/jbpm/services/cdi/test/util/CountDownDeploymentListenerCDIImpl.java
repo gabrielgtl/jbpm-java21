@@ -16,8 +16,8 @@
 
 package org.jbpm.services.cdi.test.util;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Observes;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 
 import org.jbpm.kie.services.test.objects.CountDownDeploymentListener;
 import org.jbpm.services.api.DeploymentEvent;

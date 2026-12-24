@@ -18,7 +18,7 @@ package org.jbpm.services.ejb.api;
 
 import java.util.function.Function;
 
-import javax.ejb.Remote;
+import jakarta.ejb.Remote;
 
 import org.jbpm.services.api.model.DeploymentUnit;
 

@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.process.audit.NodeInstanceLog;
 import org.jbpm.process.audit.ProcessInstanceLog;
@@ -285,10 +285,14 @@ public class AuditQueryDataUtil {
         Object tx = jtaHelper.joinTransaction(em);
 
         for (Object entity : createdEntities) {
-            Object mergedEntity = em.merge(entity);
-            em.remove(mergedEntity);
+            Object id = emf.getPersistenceUnitUtil().getIdentifier(entity);
+            Object managed = em.find(entity.getClass(), id);
+            if (managed != null) {
+                em.remove(managed);
+            }
         }
 
+        createdEntities.clear();
         jtaHelper.leaveTransaction(em, tx);
     }
     

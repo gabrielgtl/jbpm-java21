@@ -18,17 +18,16 @@ package org.jbpm.services.task.audit.impl.model;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.persistence.Version;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name="BAMTaskSummary",
@@ -42,13 +41,12 @@ import javax.persistence.Version;
                   @Index(name = "IDX_BAMTaskSumm_taskName",  columnList="taskName"),
                   @Index(name = "IDX_BAMTaskSumm_userId", columnList="userId")})
 
-@SequenceGenerator(name="bamTaskIdSeq", sequenceName="BAM_TASK_ID_SEQ")
 public class BAMTaskSummaryImpl implements Serializable {
 
     private static final long serialVersionUID = 2793651602463099870L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="bamTaskIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "pk")
     private Long pk  = 0L;
     

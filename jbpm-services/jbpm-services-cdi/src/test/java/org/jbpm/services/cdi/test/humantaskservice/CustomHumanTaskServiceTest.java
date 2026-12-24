@@ -30,7 +30,7 @@ import org.junit.runner.RunWith;
 import org.kie.api.runtime.Context;
 import org.kie.api.task.TaskService;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;

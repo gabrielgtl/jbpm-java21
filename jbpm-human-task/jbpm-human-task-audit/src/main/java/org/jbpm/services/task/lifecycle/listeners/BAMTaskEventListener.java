@@ -17,7 +17,7 @@ package org.jbpm.services.task.lifecycle.listeners;
 
 import java.util.Date;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.services.task.audit.impl.model.BAMTaskSummaryImpl;
 import org.jbpm.services.task.persistence.PersistableEventListener;

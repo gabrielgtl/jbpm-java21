@@ -18,7 +18,7 @@ package org.jbpm.services.cdi.test;
 
 import static java.util.Collections.emptyList;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit.Arquillian;

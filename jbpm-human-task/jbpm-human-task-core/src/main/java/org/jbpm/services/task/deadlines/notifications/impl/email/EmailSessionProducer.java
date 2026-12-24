@@ -17,7 +17,7 @@ package org.jbpm.services.task.deadlines.notifications.impl.email;
 
 import java.util.Properties;
 
-import javax.mail.Session;
+import jakarta.mail.Session;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 

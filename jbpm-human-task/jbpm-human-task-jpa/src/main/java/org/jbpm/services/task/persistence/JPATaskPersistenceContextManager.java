@@ -16,7 +16,7 @@
 
 package org.jbpm.services.task.persistence;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 import org.drools.persistence.jpa.AbstractPersistenceContextManager;
 import org.kie.api.runtime.Environment;

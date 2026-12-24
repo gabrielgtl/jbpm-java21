@@ -25,24 +25,19 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
-import javax.persistence.Query;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Join;
-import javax.persistence.criteria.JoinType;
-import javax.persistence.criteria.ListJoin;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-import javax.persistence.criteria.Selection;
-import javax.persistence.metamodel.Attribute;
-import javax.persistence.metamodel.PluralAttribute;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import jakarta.persistence.Query;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.ListJoin;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Selection;
 
-import org.hibernate.engine.spi.SessionFactoryImplementor;
-import org.hibernate.internal.SessionImpl;
-import org.hibernate.persister.collection.CollectionPersister;
 import org.jbpm.services.task.HumanTaskServiceFactory;
 import org.jbpm.services.task.HumanTaskServicesBaseTest;
 import org.jbpm.services.task.impl.factories.TaskFactory;
@@ -251,30 +246,6 @@ public class DistincVsJoinPerformanceTest extends HumanTaskServicesBaseTest {
         realQuery.setParameter(groupIdsParam, groupIds);
         
         return  timeQueryExecution(em, null, realQuery, total); 
-    }
-    
-    private String [] createOriginalAndExpectedKeys(Attribute embeddedAttr, PluralAttribute listAttr) { 
-        String originalKey = embeddedAttr.getDeclaringType().getJavaType().getName() 
-                + "." + embeddedAttr.getName()
-                + "." + listAttr.getName();
-        
-        String copyKey = listAttr.getDeclaringType().getJavaType().getName()
-                + "." + listAttr.getName(); 
-        String [] keys = { originalKey, copyKey };
-        return keys;
-    }
-    
-    private void copyCollectionPersisterKeys(Attribute embeddedAttr, PluralAttribute listAttr, EntityManager em) {
-        String [] keys = createOriginalAndExpectedKeys(embeddedAttr, listAttr);
-        try {
-            SessionImpl session = (SessionImpl) em.getDelegate();
-            SessionFactoryImplementor sessionFactory = session.getSessionFactory();
-            CollectionPersister persister =   sessionFactory.getCollectionPersister(keys[0]);
-            sessionFactory.getCollectionPersisters().put(keys[1], persister);
-        }
-        catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
     
     private Selection<TaskSummaryImpl> getTaskSummarySelect(CriteriaBuilder builder, Root<TaskImpl> taskRoot) { 

@@ -29,8 +29,8 @@ import org.kie.api.runtime.KieSessionConfiguration;
 import org.kie.api.runtime.process.ProcessInstance;
 import org.kie.internal.persistence.jpa.JPAKnowledgeService;
 
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 import java.util.Properties;
 
 import static org.jbpm.test.persistence.util.PersistenceUtil.createEnvironment;

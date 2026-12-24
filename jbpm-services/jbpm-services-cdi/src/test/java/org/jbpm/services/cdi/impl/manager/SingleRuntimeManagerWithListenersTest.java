@@ -26,7 +26,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Properties;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import org.drools.core.event.DebugProcessEventListener;
 import org.jboss.arquillian.container.test.api.Deployment;

@@ -103,11 +103,11 @@ public final class TestsUtil {
             return DatabaseType.DB2;
         } else if (sqlDialect.contains("DerbyDialect")) {
             return DatabaseType.DERBY;
-        } else if (sqlDialect.contains("H2Dialect")) {
+        } else if (sqlDialect.contains("H2Dialect") || sqlDialect.contains("H2LegacyDialect")) {
             return DatabaseType.H2;
         } else if (sqlDialect.contains("HSQLDialect")) {
             return DatabaseType.HSQLDB;
-        } else if (sqlDialect.contains("MySQL5Dialect")) {
+        } else if (sqlDialect.contains("MySQL5Dialect") || sqlDialect.contains("MySQLDialect")) {
             return DatabaseType.MYSQL5;
         } else if (sqlDialect.contains("MySQL5InnoDBDialect")) {
             return DatabaseType.MYSQLINNODB;
@@ -119,7 +119,7 @@ public final class TestsUtil {
             return DatabaseType.SQLSERVER2008;
         } else if (sqlDialect.contains("SQLServerDialect") || sqlDialect.contains("SQLServer2005Dialect")) {
             return DatabaseType.SQLSERVER;
-        } else if (sqlDialect.contains("SybaseASE157Dialect")){
+        } else if (sqlDialect.contains("SybaseASE157Dialect") || sqlDialect.contains("SybaseASEDialect")){
             return DatabaseType.SYBASE;
         } else {
             throw new IllegalArgumentException("SQL dialect type " + sqlDialect + " is not supported!");

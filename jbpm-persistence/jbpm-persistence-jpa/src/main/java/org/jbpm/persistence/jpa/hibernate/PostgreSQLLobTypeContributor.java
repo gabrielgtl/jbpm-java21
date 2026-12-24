@@ -21,45 +21,24 @@ import org.hibernate.boot.model.TypeContributor;
 import org.hibernate.dialect.Dialect;
 import org.hibernate.engine.jdbc.spi.JdbcServices;
 import org.hibernate.service.ServiceRegistry;
-import org.hibernate.type.StandardBasicTypeTemplate;
 import org.hibernate.type.StandardBasicTypes;
-import org.hibernate.type.descriptor.java.PrimitiveByteArrayTypeDescriptor;
-import org.hibernate.type.descriptor.java.StringTypeDescriptor;
-import org.hibernate.type.descriptor.sql.BinaryTypeDescriptor;
-import org.hibernate.type.descriptor.sql.LongVarcharTypeDescriptor;
-
+import org.hibernate.type.descriptor.java.PrimitiveByteArrayJavaType;
+import org.hibernate.type.descriptor.java.StringJavaType;
+import org.hibernate.type.descriptor.jdbc.BinaryJdbcType;
+import org.hibernate.type.descriptor.jdbc.LongVarcharJdbcType;
+import org.hibernate.type.internal.NamedBasicTypeImpl;
 
 public class PostgreSQLLobTypeContributor implements TypeContributor {
-
-    public class ByteaContributorType extends StandardBasicTypeTemplate<byte[]> {
-
-        private static final long serialVersionUID = 1619875355308645967L;
-
-        public ByteaContributorType() {
-            super(BinaryTypeDescriptor.INSTANCE, PrimitiveByteArrayTypeDescriptor.INSTANCE, StandardBasicTypes.MATERIALIZED_BLOB.getName());
-        }
-
-    }
-
-    public class TextContributorType extends StandardBasicTypeTemplate<String> {
-
-        private static final long serialVersionUID = 1619875355308645967L;
-
-        public TextContributorType() {
-            super(LongVarcharTypeDescriptor.INSTANCE, StringTypeDescriptor.INSTANCE, StandardBasicTypes.MATERIALIZED_CLOB.getName());
-        }
-
-    }
 
     @Override
     public void contribute(TypeContributions typeContributions, ServiceRegistry serviceRegistry) {
         final Dialect dialect = serviceRegistry.getService(JdbcServices.class).getDialect();
-        if (dialect instanceof org.hibernate.dialect.PostgreSQL81Dialect) {
+        if (dialect instanceof org.hibernate.dialect.PostgreSQLDialect) {
             if (Boolean.getBoolean("org.kie.persistence.postgresql.useBytea")) {
-                typeContributions.contributeType(new ByteaContributorType());
+                typeContributions.contributeType(new NamedBasicTypeImpl<>(PrimitiveByteArrayJavaType.INSTANCE, BinaryJdbcType.INSTANCE, StandardBasicTypes.MATERIALIZED_BLOB.getName()), StandardBasicTypes.MATERIALIZED_BLOB.getName());
             }
             if (Boolean.getBoolean("org.kie.persistence.postgresql.useText")) {
-                typeContributions.contributeType(new TextContributorType());
+                typeContributions.contributeType(new NamedBasicTypeImpl<>(StringJavaType.INSTANCE, LongVarcharJdbcType.INSTANCE, StandardBasicTypes.MATERIALIZED_CLOB.getName()), StandardBasicTypes.MATERIALIZED_CLOB.getName());
             }
         }
 

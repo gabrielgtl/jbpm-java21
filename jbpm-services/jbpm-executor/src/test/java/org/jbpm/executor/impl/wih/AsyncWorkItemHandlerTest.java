@@ -31,8 +31,8 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import org.drools.core.command.runtime.process.SetProcessInstanceVariablesCommand;
 import org.jbpm.executor.ExecutorServiceFactory;

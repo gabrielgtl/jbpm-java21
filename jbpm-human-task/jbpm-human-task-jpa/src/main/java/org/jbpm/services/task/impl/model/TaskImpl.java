@@ -23,23 +23,22 @@ import java.util.Collections;
 import java.util.List;
 
 import java.util.Objects;
-import javax.persistence.Basic;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Embedded;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.persistence.Version;
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.Version;
 
 import org.jbpm.services.task.utils.CollectionUtils;
 import org.kie.api.task.model.I18NText;
@@ -62,7 +61,6 @@ import org.slf4j.LoggerFactory;
                   @Index(name = "IDX_Task_status",  columnList="status"),
                   @Index(name = "IDX_Task_archived",  columnList="archived"),
                   @Index(name = "IDX_Task_workItemId", columnList="workItemId")})
-@SequenceGenerator(name="taskIdSeq", sequenceName="TASK_ID_SEQ", allocationSize=1)
 public class TaskImpl implements InternalTask {
     /**
      * WSHT uses a name for the unique identifier, for now we use a generated ID which is also the key, which can be
@@ -77,7 +75,7 @@ public class TaskImpl implements InternalTask {
     
 	
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="taskIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long                 id = 0L;
     
@@ -123,6 +121,7 @@ public class TaskImpl implements InternalTask {
     private DeadlinesImpl            deadlines;
 
     @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.VARCHAR)
     // Default Behaviour
     private SubTasksStrategy subTaskStrategy = SubTasksStrategy.NoAction;
     

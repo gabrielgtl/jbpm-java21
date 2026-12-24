@@ -56,6 +56,18 @@ public class Lab {
     private static final String[] PROCESSES = {"signal", "task", "timer"};
 
     public static void main(String[] args) throws Exception {
+        new Lab().run(args);
+    }
+
+    protected RuntimeManager open(RuntimeEnvironment env) {
+        return RuntimeManagerFactory.Factory.get().newSingletonRuntimeManager(env, "lab");
+    }
+
+    protected void close(RuntimeManager manager) {
+        manager.close();
+    }
+
+    protected void run(String[] args) throws Exception {
         String step = args[0];
         Path dir = Paths.get(args[1]).toAbsolutePath();
         String label = args[2];
@@ -101,7 +113,7 @@ public class Lab {
             builder.addAsset(ResourceFactory.newClassPathResource("lab-" + p + ".bpmn2"), ResourceType.BPMN2);
         }
         RuntimeEnvironment env = builder.get();
-        RuntimeManager manager = RuntimeManagerFactory.Factory.get().newSingletonRuntimeManager(env, "lab");
+        RuntimeManager manager = open(env);
         JPAAuditLogService audit = new JPAAuditLogService(emf);
 
         try {
@@ -130,7 +142,7 @@ public class Lab {
             }
         } finally {
             audit.dispose();
-            manager.close();
+            close(manager);
             emf.close();
             pds.close();
         }

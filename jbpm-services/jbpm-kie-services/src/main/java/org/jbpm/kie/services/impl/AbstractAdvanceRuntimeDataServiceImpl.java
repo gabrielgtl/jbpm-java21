@@ -33,9 +33,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Query;
 
 import org.jbpm.kie.services.impl.model.ProcessInstanceWithVarsDesc;
 import org.jbpm.kie.services.impl.model.UserTaskInstanceWithPotOwnerDesc;

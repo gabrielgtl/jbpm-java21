@@ -26,9 +26,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Query;
 
 import org.drools.core.command.SingleSessionCommandService;
 import org.drools.core.command.impl.CommandBasedStatefulKnowledgeSession;
@@ -217,7 +217,7 @@ public class MigrationManager {
                 report.addEntry(Type.INFO, "Task audit updated = " + auditTaskUpdated + " for process instance id " + migrationSpec.getProcessInstanceId());
 
                 // update task  instance log with new deployment and process id
-                Query taskLogQuery = em.createQuery("update TaskImpl set deploymentId = :depId, processId = :procId where processInstanceId = :procInstanceId");
+                Query taskLogQuery = em.createQuery("update TaskImpl t set t.taskData.deploymentId = :depId, t.taskData.processId = :procId where t.taskData.processInstanceId = :procInstanceId");
                 taskLogQuery
                             .setParameter("depId", migrationSpec.getToDeploymentId())
                             .setParameter("procId", migrationSpec.getToProcessId())
@@ -474,7 +474,7 @@ public class MigrationManager {
 
                 if (upgradedNode instanceof HumanTaskNode && nodeInstance instanceof HumanTaskNodeInstance) {
 
-                    Long taskId = (Long) em.createQuery("select id from TaskImpl where workItemId = :workItemId")
+                    Long taskId = (Long) em.createQuery("select t.id from TaskImpl t where t.taskData.workItemId = :workItemId")
                                            .setParameter("workItemId", ((HumanTaskNodeInstance) nodeInstance).getWorkItemId())
                                            .getSingleResult();
                     String name = ((HumanTaskNode) upgradedNode).getName();

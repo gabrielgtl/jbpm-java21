@@ -23,7 +23,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.persistence.Persistence;
+import jakarta.persistence.Persistence;
 
 import org.junit.Ignore;
 import org.junit.Test;
@@ -116,15 +116,15 @@ public class GenerateDDLScriptsTests {
                       new ScriptFile("org.hibernate.dialect.DerbyDialect", "derby", "derby", "", false),
                       new ScriptFile("org.hibernate.dialect.H2Dialect", "h2", "h2", "", false),
                       new ScriptFile("org.hibernate.dialect.HSQLDialect", "hsqldb", "hsqldb", "", false),
-                      new ScriptFile("org.hibernate.dialect.MySQL5Dialect", "mysql5", "mysql5", "", false),
+                      new ScriptFile("org.hibernate.dialect.MySQLDialect", "mysql5", "mysql5", "", false),
                       new ScriptFile("org.hibernate.dialect.MySQLInnoDBDialect", "mysqlinnodb", "mysql", "innodb", false),
-                      new ScriptFile("org.hibernate.dialect.Oracle10gDialect", "oracle", "oracle", "", false),
-                      new ScriptFile("org.hibernate.dialect.Oracle10gDialect", "oracle", "oracle", "springboot", true),
+                      new ScriptFile("org.hibernate.dialect.OracleDialect", "oracle", "oracle", "", false),
+                      new ScriptFile("org.hibernate.dialect.OracleDialect", "oracle", "oracle", "springboot", true),
                       new ScriptFile("org.hibernate.dialect.PostgreSQLDialect", "postgresql", "postgresql", "springboot", true),
                       new ScriptFile("org.hibernate.dialect.PostgreSQLDialect", "postgresql", "postgresql", "", false),
-                      new ScriptFile("org.hibernate.dialect.SQLServer2012Dialect", "sqlserver", "sqlserver", "", false),
-                      new ScriptFile("org.hibernate.dialect.SQLServer2012Dialect", "sqlserver", "sqlserver", "springboot", true),
-                      new ScriptFile("org.hibernate.dialect.SQLServer2008Dialect", "sqlserver2008", "sqlserver2008", "", false),
+                      new ScriptFile("org.hibernate.dialect.SQLServerDialect", "sqlserver", "sqlserver", "", false),
+                      new ScriptFile("org.hibernate.dialect.SQLServerDialect", "sqlserver", "sqlserver", "springboot", true),
+                      new ScriptFile("org.hibernate.dialect.SQLServerDialect", "sqlserver2008", "sqlserver2008", "", false),
                       new ScriptFile("org.hibernate.dialect.SybaseDialect", "sybase", "sybase", "", false)
             );
         } else {
@@ -155,9 +155,9 @@ public class GenerateDDLScriptsTests {
         Map<String, Object> properties = new HashMap<>();
         properties.put("hibernate.dialect", this.scriptFile.getDialect());
         properties.put("hibernate.id.new_generator_mappings", this.scriptFile.getNewGenerator());
-        properties.put("javax.persistence.schema-generation.scripts.action", "drop-and-create");
-        properties.put("javax.persistence.schema-generation.scripts.drop-target", dropFilePath.toString());
-        properties.put("javax.persistence.schema-generation.scripts.create-target", createFilePath.toString());
+        properties.put("jakarta.persistence.schema-generation.scripts.action", "drop-and-create");
+        properties.put("jakarta.persistence.schema-generation.scripts.drop-target", dropFilePath.toString());
+        properties.put("jakarta.persistence.schema-generation.scripts.create-target", createFilePath.toString());
         Persistence.generateSchema("dbGenerateDDL", properties);
     }
 }

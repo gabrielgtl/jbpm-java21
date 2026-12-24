@@ -19,7 +19,7 @@ package org.jbpm.test.functional.task;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 import org.jbpm.services.task.audit.impl.model.BAMTaskSummaryImpl;
 import org.jbpm.services.task.lifecycle.listeners.BAMTaskEventListener;

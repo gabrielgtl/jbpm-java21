@@ -25,11 +25,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.mail.Address;
-import javax.mail.MessagingException;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMessage.RecipientType;
+import jakarta.mail.Address;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage.RecipientType;
 
 import org.jbpm.services.task.impl.factories.TaskFactory;
 import org.jbpm.services.task.utils.ContentMarshallerHelper;
@@ -145,7 +145,7 @@ public abstract class EmailDeadlinesBaseTest extends HumanTaskServicesBaseTest {
         assertTrue(list.contains("darth@domain.com"));
 
         MimeMessage msg = getWiser().getMessages().get(0).getMimeMessage();
-        assertEquals(myBody, msg.getContent());
+        assertEquals(myBody, ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
         assertEquals(mySubject, msg.getSubject());
         assertEquals("from@domain.com", ((InternetAddress) msg.getFrom()[0]).getAddress());
         assertEquals("replyTo@domain.com", ((InternetAddress) msg.getReplyTo()[0]).getAddress());
@@ -207,7 +207,7 @@ public abstract class EmailDeadlinesBaseTest extends HumanTaskServicesBaseTest {
             try {
                 MimeMessage msg = m.getMimeMessage();
                 return "new-email@domain.com".equals(((InternetAddress) msg.getRecipients(RecipientType.TO)[0])
-                        .getAddress()) && myBody.equals(msg.getContent()) && mySubject.equals(msg.getSubject()) &&
+                        .getAddress()) && myBody.equals(((String) msg.getContent()).replaceFirst("\\r\\n\\z", "")) && mySubject.equals(msg.getSubject()) &&
                        "from@domain.com".equals(((InternetAddress) msg.getFrom()[0]).getAddress()) &&
                        "replyTo@domain.com".equals(((InternetAddress) msg.getReplyTo()[0]).getAddress());
             } catch (MessagingException | IOException e) {
@@ -257,7 +257,7 @@ public abstract class EmailDeadlinesBaseTest extends HumanTaskServicesBaseTest {
         assertTrue(list.contains("darth@domain.com"));
 
         MimeMessage msg = getWiser().getMessages().get(0).getMimeMessage();
-        assertEquals("'singleobject'", msg.getContent());
+        assertEquals("'singleobject'", ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
         assertEquals("'singleobject'", msg.getSubject());
         assertEquals("from@domain.com", ((InternetAddress) msg.getFrom()[0]).getAddress());
         assertEquals("replyTo@domain.com", ((InternetAddress) msg.getReplyTo()[0]).getAddress());

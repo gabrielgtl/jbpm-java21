@@ -15,9 +15,9 @@
  */
 package org.jbpm.services.task.commands;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import org.jbpm.services.task.impl.util.DeadlineSchedulerHelper;
 import org.kie.api.runtime.Context;

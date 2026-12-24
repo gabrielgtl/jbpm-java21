@@ -27,7 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.xml.ws.Endpoint;
+import jakarta.xml.ws.Endpoint;
 
 import org.drools.compiler.compiler.ProcessBuilderFactory;
 import org.drools.core.impl.EnvironmentFactory;
@@ -284,7 +284,7 @@ public class JaxWSServiceTaskTest {
                                                                                                       params);
             fail("should throw Read Timeout error");
         } catch (Exception e) {
-            assertTrue(isCausedBySocketTimeoutException(e));
+            assertTrue(e.toString(), isTimeout(e));
         } finally {
             System.clearProperty("org.jbpm.cxf.client.connectionTimeout");
             System.clearProperty("org.jbpm.cxf.client.receiveTimeout");
@@ -309,17 +309,17 @@ public class JaxWSServiceTaskTest {
                                                                                                       params);
             fail("should throw Read Timeout error");
         } catch (Exception e) {
-            assertTrue(isCausedBySocketTimeoutException(e));
+            assertTrue(e.toString(), isTimeout(e));
         }
     }
 
-    private boolean isCausedBySocketTimeoutException(Exception e) {
-        while (e.getCause() != null) {
-            Exception cause = (Exception)e.getCause();
-            if (cause instanceof SocketTimeoutException) {
+    private boolean isTimeout(Throwable cause) {
+        // CXF can use either HttpURLConnection or the JDK HTTP client.
+        while (cause != null) {
+            if (cause instanceof SocketTimeoutException || "java.net.http.HttpTimeoutException".equals(cause.getClass().getName())) {
                 return true;
             }
-            e = cause;
+            cause = cause.getCause();
         }
         return false;
     }

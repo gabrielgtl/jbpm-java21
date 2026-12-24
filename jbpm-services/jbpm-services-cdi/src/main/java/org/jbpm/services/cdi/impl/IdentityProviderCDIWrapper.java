@@ -18,8 +18,8 @@ package org.jbpm.services.cdi.impl;
 
 import java.util.List;
 
-import javax.enterprise.context.ContextNotActiveException;
-import javax.enterprise.inject.Instance;
+import jakarta.enterprise.context.ContextNotActiveException;
+import jakarta.enterprise.inject.Instance;
 
 import org.jbpm.services.cdi.RequestScopedBackupIdentityProvider;
 import org.kie.internal.identity.IdentityProvider;

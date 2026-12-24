@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-container-integration-deps</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
 
   <artifactId>idep-hibernate-core</artifactId>
@@ -16,7 +16,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
     </dependency>
   </dependencies>

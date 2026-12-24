@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-persistence</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
 
   <artifactId>jbpm-persistence-jpa</artifactId>
@@ -58,7 +58,7 @@
       <artifactId>jakarta.persistence-api</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <scope>provided</scope>      
     </dependency>
@@ -108,11 +108,6 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
       <scope>test</scope>
@@ -124,7 +119,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss</groupId>
-      <artifactId>jboss-transaction-spi-jakarta</artifactId>
+      <artifactId>jboss-transaction-spi</artifactId>
       <scope>test</scope>
     </dependency>
 
@@ -195,9 +190,9 @@
           <instructions>
             <Import-Package>
               javassist.util.proxy;resolution:=optional,
-              javax.persistence,
+              jakarta.persistence,
               javax.naming,
-              javax.transaction.*;resolution:=optional,
+              jakarta.transaction.*;resolution:=optional,
               org.hibernate.proxy;resolution:=optional,
               org.hibernate.dialect;resolution:=optional,
               com.google.protobuf;resolution:=optional,

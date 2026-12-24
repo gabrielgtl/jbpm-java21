@@ -16,7 +16,7 @@
 
 package org.jbpm.executor.cdi.commands;
 
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.enterprise.inject.spi.BeanManager;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jbpm.executor.cdi.CDIUtils;

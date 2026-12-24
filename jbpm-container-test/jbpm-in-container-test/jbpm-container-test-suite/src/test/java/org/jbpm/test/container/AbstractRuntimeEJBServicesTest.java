@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.ejb.EJB;
+import jakarta.ejb.EJB;
 
 import org.assertj.core.api.Assertions;
 import org.jbpm.services.api.DeploymentService;

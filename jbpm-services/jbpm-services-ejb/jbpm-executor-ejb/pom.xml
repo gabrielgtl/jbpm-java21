@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-services-ejb</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
   <artifactId>jbpm-executor-ejb</artifactId>
   <name>jBPM :: Executor Service EJB add-ons</name>
@@ -91,8 +91,8 @@
           <artifactId>javax.el-api</artifactId>
         </exclusion>
         <exclusion>
-          <groupId>javax.interceptor</groupId>
-          <artifactId>javax.interceptor-api</artifactId>
+          <groupId>jakarta.interceptor</groupId>
+          <artifactId>jakarta.interceptor-api</artifactId>
         </exclusion>
       </exclusions>
     </dependency>
@@ -143,13 +143,7 @@
 
 
     <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <scope>test</scope>
-      <optional>true</optional>
-    </dependency>
-    <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <scope>test</scope>
       <optional>true</optional>
@@ -172,7 +166,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss</groupId>
-      <artifactId>jboss-transaction-spi-jakarta</artifactId>
+      <artifactId>jboss-transaction-spi</artifactId>
       <scope>test</scope>
       <optional>true</optional>
     </dependency>

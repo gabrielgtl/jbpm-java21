@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<entity-mappings xmlns="http://java.sun.com/xml/ns/persistence/orm"
+<entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence/orm"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                 xsi:schemaLocation="http://java.sun.com/xml/ns/persistence/orm orm_2_0.xsd"
-                 version="2.0">
+                 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm orm_3_0.xsd"
+                 version="3.0">
     
     <named-query name="TasksAssignedAsBusinessAdministrator">
         <query>
@@ -132,7 +132,7 @@
             where
             t.archived = 0 and
             potentialOwners.id = :userId and
-            (:userId not member of t.peopleAssignments.excludedOwners)  and
+            (not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))  and
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and             
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') 
             order by t.id DESC            
@@ -166,7 +166,7 @@
             where
             t.archived = 0 and
             potentialOwners.id = :userId and
-            (:userId not member of t.peopleAssignments.excludedOwners)  and
+            (not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))  and
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in (:status) 
             order by t.id DESC    
@@ -202,7 +202,7 @@
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) ) and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -236,7 +236,7 @@
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC          
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -270,7 +270,7 @@
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -301,7 +301,7 @@
             join t.peopleAssignments.potentialOwners potentialOwners 
             where
             t.archived = 0 and
-            t.taskData.actualOwner = null and            
+            t.taskData.actualOwner is null and
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and 
             potentialOwners.id = :groupId  
             order by t.id DESC
@@ -323,7 +323,7 @@
             where
                       
             t.archived = 0 and
-            t.taskData.actualOwner = null and          
+            t.taskData.actualOwner is null and
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and  
             potentialOwners.id in (:groupIds)
         </query>
@@ -360,7 +360,7 @@
             t.taskData.expirationTime = :expirationDate and
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -396,7 +396,7 @@
             (t.taskData.expirationTime = :expirationDate or t.taskData.expirationTime is null) and
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC     
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -416,7 +416,7 @@
             where
                      
             t.archived = 0 and
-            t.taskData.actualOwner = null and          
+            t.taskData.actualOwner is null and
             t.taskData.expirationTime = :expirationDate and
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and  
             potentialOwners.id in (:groupIds) 
@@ -459,7 +459,7 @@
     
                  
             t.archived = 0 and
-            t.taskData.actualOwner = null and          
+            t.taskData.actualOwner is null and
             (t.taskData.expirationTime = :expirationDate or t.taskData.expirationTime is null) and
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and  
             potentialOwners.id in (:groupIds) 
@@ -498,7 +498,7 @@
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in ('Created', 'Ready', 'Reserved', 'InProgress', 'Suspended') and 
             (potentialOwners.id = :userId or potentialOwners.id in (:groupIds)) and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1253,7 +1253,7 @@
             (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and 
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) ) and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC          
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1293,7 +1293,7 @@
             (t.taskData.expirationTime = :expirationDate or t.taskData.expirationTime is null) and
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) ) and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC     
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1329,7 +1329,7 @@
             t.taskData.expirationTime = :expirationDate and
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1364,7 +1364,7 @@
                 (t.taskData.actualOwner.id = :userId or t.taskData.actualOwner is null) and
                 t.taskData.status in (:status) and 
                 (potentialOwners.id  = :userId or potentialOwners.id in (:groupIds)) and 
-                (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners)           
+                (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC    
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1400,7 +1400,7 @@
             (t.taskData.expirationTime = :expirationDate or t.taskData.expirationTime is null) and
             t.taskData.status in (:status) and 
             ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-            (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+            (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
             order by t.id DESC     
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->
@@ -1435,7 +1435,7 @@
                 t.taskData.expirationTime = :expirationDate and
                 t.taskData.status in (:status) and 
 	            ( potentialOwners.id = :userId or potentialOwners.id in (:groupIds) )  and 
-                (:userId IS NULL OR :userId NOT MEMBER OF t.peopleAssignments.excludedOwners) 
+                (:userId IS NULL OR not exists (select 1 from t.peopleAssignments.excludedOwners excluded where excluded.id = :userId))
                 order by t.id DESC
         </query>
         <!-- hint name="org.hibernate.timeout" value="200"/ -->

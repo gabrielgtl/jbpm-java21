@@ -22,7 +22,7 @@ import java.util.Map;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.kie.api.KieServices;
 import org.kie.api.runtime.manager.RuntimeManager;

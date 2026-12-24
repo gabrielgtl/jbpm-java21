@@ -8,10 +8,10 @@
 
   <Transaction factory="org.jboss.narayana.tomcat.jta.UserTransactionFactory"/>
 
-  <Resource name="TransactionManager" uniqueName="TransactionManager" type="javax.transaction.TransactionManager"
+  <Resource name="TransactionManager" uniqueName="TransactionManager" type="jakarta.transaction.TransactionManager"
             factory="org.jboss.narayana.tomcat.jta.TransactionManagerFactory"/>
 
-  <Resource name="TransactionSynchronizationRegistry" auth="Container" type="javax.transaction.TransactionSynchronizationRegistry"
+  <Resource name="TransactionSynchronizationRegistry" auth="Container" type="jakarta.transaction.TransactionSynchronizationRegistry"
             factory="org.jboss.narayana.tomcat.jta.TransactionSynchronizationRegistryFactory"/>
 
   <!-- Database resources -->

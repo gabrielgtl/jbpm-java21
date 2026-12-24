@@ -16,9 +16,9 @@
 
 package org.jbpm.services.ejb.impl.tx;
 
-import javax.ejb.Stateless;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.PersistenceUnit;
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceUnit;
 
 import org.jbpm.shared.services.impl.TransactionalCommandService;
 

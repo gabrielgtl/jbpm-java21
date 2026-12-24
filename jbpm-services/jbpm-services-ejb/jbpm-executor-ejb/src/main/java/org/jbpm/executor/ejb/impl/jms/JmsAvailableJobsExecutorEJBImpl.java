@@ -16,7 +16,7 @@
 
 package org.jbpm.executor.ejb.impl.jms;
 
-import javax.ejb.EJB;
+import jakarta.ejb.EJB;
 
 import org.jbpm.executor.ejb.impl.ClassCacheManagerEJBImpl;
 import org.jbpm.executor.impl.ClassCacheManager;

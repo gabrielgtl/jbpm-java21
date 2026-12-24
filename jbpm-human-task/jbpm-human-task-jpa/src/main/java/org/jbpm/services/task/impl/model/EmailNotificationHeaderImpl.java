@@ -23,22 +23,20 @@ import java.io.IOException;
 import java.io.ObjectInput;
 import java.io.ObjectOutput;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "email_header")
-@SequenceGenerator(name="emailNotificationHeadIdSeq", sequenceName="EMAILNOTIFHEAD_ID_SEQ", allocationSize=1)
 public class EmailNotificationHeaderImpl implements org.kie.internal.task.api.model.EmailNotificationHeader {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="emailNotificationHeadIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long   id;
     
     private String language;    

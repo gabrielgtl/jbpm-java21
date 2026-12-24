@@ -21,8 +21,8 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import org.jbpm.services.task.HumanTaskServiceFactory;
 import org.jbpm.services.task.assignment.impl.strategy.LoadBalanceAssignmentStrategy;

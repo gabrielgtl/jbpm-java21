@@ -19,22 +19,20 @@ package org.jbpm.casemgmt.impl.audit;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.Transient;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.Transient;
 
 import org.jbpm.casemgmt.api.audit.CaseFileData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @Entity
-@SequenceGenerator(name = "caseFileDataLogIdSeq", sequenceName = "CASE_FILE_DATA_LOG_ID_SEQ", allocationSize = 1)
 @Table(indexes = { 
         @Index(name = "IDX_CaseFileDataLog_caseId", columnList="caseId"),
         @Index(name = "IDX_CaseFileDataLog_itemName", columnList="itemName")
@@ -48,7 +46,7 @@ public class CaseFileDataLog implements Serializable, CaseFileData {
     private final int VARIABLE_LOG_LENGTH = Integer.parseInt(System.getProperty("org.jbpm.cases.var.log.length", "255"));
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "caseFileDataLogIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     private String caseId;
@@ -61,7 +59,7 @@ public class CaseFileDataLog implements Serializable, CaseFileData {
     
     private String itemType;
     
-    @Temporal(javax.persistence.TemporalType.TIMESTAMP)
+    @Temporal(jakarta.persistence.TemporalType.TIMESTAMP)
     private Date lastModified;
     
     private String lastModifiedBy;

@@ -24,9 +24,9 @@ import static org.junit.Assert.fail;
 import java.util.List;
 import java.util.Properties;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import org.drools.persistence.info.SessionInfo;
 import org.jbpm.runtime.manager.util.TestUtil;

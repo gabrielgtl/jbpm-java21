@@ -16,7 +16,7 @@
 
 package org.jbpm.executor.cdi.impl.jms;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import org.jbpm.executor.impl.ClassCacheManager;
 import org.jbpm.executor.impl.event.ExecutorEventSupport;

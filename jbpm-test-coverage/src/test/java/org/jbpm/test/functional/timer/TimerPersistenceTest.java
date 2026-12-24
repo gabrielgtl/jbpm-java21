@@ -19,7 +19,7 @@ package org.jbpm.test.functional.timer;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.drools.core.process.instance.WorkItemHandler;
 import org.jbpm.test.JbpmTestCase;

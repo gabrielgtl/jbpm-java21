@@ -19,17 +19,16 @@ package org.jbpm.process.audit;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.persistence.Transient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.persistence.Transient;
 
 import org.jbpm.process.audit.event.AuditEvent;
 import org.slf4j.Logger;
@@ -39,7 +38,6 @@ import org.slf4j.LoggerFactory;
 @Table(name = "VariableInstanceLog", indexes = {@Index(name = "IDX_VInstLog_pInstId", columnList = "processInstanceId"),
                                                @Index(name = "IDX_VInstLog_varId", columnList = "variableId"),
                                                @Index(name = "IDX_VInstLog_pId", columnList = "processId")})
-@SequenceGenerator(name="variableInstanceLogIdSeq", sequenceName="VAR_INST_LOG_ID_SEQ", allocationSize=1)
 public class VariableInstanceLog implements Serializable, AuditEvent, org.kie.api.runtime.manager.audit.VariableInstanceLog {
     
 	private static final Logger logger = LoggerFactory.getLogger(VariableInstanceLog.class);
@@ -51,7 +49,7 @@ public class VariableInstanceLog implements Serializable, AuditEvent, org.kie.ap
 	// entity fields
 	
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="variableInstanceLogIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
     
     private long processInstanceId;

@@ -22,16 +22,15 @@ import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import org.kie.api.task.model.User;
 import org.kie.internal.task.api.model.InternalComment;
@@ -40,11 +39,10 @@ import org.kie.internal.task.api.model.InternalComment;
 @Table(name = "task_comment",
        indexes = {@Index(name = "IDX_TaskComments_CreatedBy",  columnList="addedBy_id"),
                   @Index(name = "IDX_TaskComments_Id", columnList="TaskData_Comments_Id")})
-@SequenceGenerator(name="commentIdSeq", sequenceName="COMMENT_ID_SEQ", allocationSize=1)
 public class CommentImpl implements InternalComment  {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="commentIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id = 0L;
 
     @Lob @Column(length=65535)

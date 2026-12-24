@@ -21,24 +21,22 @@ import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.util.Arrays;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
 
 import org.kie.internal.task.api.model.InternalContent;
 
 @Entity
 @Table(name="Content")
-@SequenceGenerator(name="contentIdSeq", sequenceName="CONTENT_ID_SEQ", allocationSize=1)
 public class ContentImpl implements InternalContent {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="contentIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long   id = 0L;;
     
     @Lob

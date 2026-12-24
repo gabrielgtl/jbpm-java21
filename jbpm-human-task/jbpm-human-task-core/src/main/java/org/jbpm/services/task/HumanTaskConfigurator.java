@@ -21,7 +21,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.drools.core.impl.EnvironmentFactory;
 import org.drools.core.runtime.ChainableRunner;

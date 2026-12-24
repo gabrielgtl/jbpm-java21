@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-human-task</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
 
   <artifactId>jbpm-human-task-audit</artifactId>
@@ -66,17 +66,10 @@
 
     <dependency>
       <!--  only needed for metadata generation -->
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-jpamodelgen</artifactId>
       <optional>true</optional>
       <scope>provided</scope>
-      <exclusions>
-        <!-- collides with jakarta.xml.bind-api -->
-        <exclusion>
-          <groupId>javax.xml.bind</groupId>
-          <artifactId>jaxb-api</artifactId>
-        </exclusion>
-      </exclusions>
     </dependency>
 
     <!-- TEST -->
@@ -98,14 +91,9 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>org.hibernate</groupId>
-      <artifactId>hibernate-entitymanager</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
-      <scope>test</scope>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>com.h2database</groupId>
@@ -126,7 +114,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss.arquillian.container</groupId>
-      <artifactId>arquillian-weld-se-embedded-1.1</artifactId>
+      <artifactId>arquillian-weld-embedded</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -136,7 +124,7 @@
     </dependency>
     <dependency>
       <groupId>org.subethamail</groupId>
-      <artifactId>subethasmtp-wiser</artifactId>
+      <artifactId>subethasmtp</artifactId>
       <scope>test</scope>
       <exclusions>
         <exclusion>
@@ -220,7 +208,7 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
           <annotationProcessors>
-            <annotationProcessor>org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor</annotationProcessor>
+            <annotationProcessor>org.hibernate.processor.HibernateProcessor</annotationProcessor>
           </annotationProcessors>
         </configuration>
       </plugin>

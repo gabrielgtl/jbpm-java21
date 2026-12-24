@@ -21,15 +21,14 @@ import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.util.List;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.Lob;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
 
 import org.kie.internal.task.api.model.InternalI18NText;
 
@@ -44,11 +43,10 @@ import org.kie.internal.task.api.model.InternalI18NText;
                   @Index(name = "IDX_I18NText_NotDocId",  columnList="Notification_Documentation_Id"),
                   @Index(name = "IDX_I18NText_NotDescrId",  columnList="Notification_Descriptions_Id"),
                   @Index(name = "IDX_I18NText_DeadDocId", columnList="Deadline_Documentation_Id")})
-@SequenceGenerator(name="i18nTextIdSeq", sequenceName="I18NTEXT_ID_SEQ", allocationSize=1)
 public class I18NTextImpl implements InternalI18NText {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="i18nTextIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long   id = null;
 

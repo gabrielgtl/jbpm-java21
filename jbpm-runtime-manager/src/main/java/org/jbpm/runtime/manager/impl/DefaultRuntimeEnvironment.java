@@ -16,7 +16,7 @@
 package org.jbpm.runtime.manager.impl;
 
 import javax.naming.InitialContext;
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.process.core.timer.GlobalSchedulerService;
 import org.jbpm.process.core.timer.impl.QuartzSchedulerService;

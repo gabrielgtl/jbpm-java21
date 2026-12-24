@@ -22,16 +22,15 @@ import java.io.ObjectOutput;
 import java.util.Collections;
 import java.util.List;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 import org.jbpm.services.task.utils.CollectionUtils;
 import org.kie.internal.task.api.model.BooleanExpression;
@@ -41,11 +40,10 @@ import org.kie.internal.task.api.model.Reassignment;
 @Entity
 @Table(name="Escalation",
        indexes = {@Index(name = "IDX_Escalation_Id",  columnList="Deadline_Escalation_Id")})
-@SequenceGenerator(name="escalationIdSeq", sequenceName="ESCALATION_ID_SEQ", allocationSize=1)
 public class EscalationImpl implements org.kie.internal.task.api.model.Escalation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="escalationIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long                    id;
 
     private String                  name;

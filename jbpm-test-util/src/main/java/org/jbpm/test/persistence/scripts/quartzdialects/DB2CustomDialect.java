@@ -22,7 +22,9 @@ import org.hibernate.dialect.DB2Dialect;
 
 public class DB2CustomDialect extends DB2Dialect {
     
-    public DB2CustomDialect() {
-        registerColumnType(Types.BOOLEAN, "varchar(1)");
+    @Override
+    protected String columnType(int code) {
+        if (code == Types.BOOLEAN) return "varchar(1)";
+        return super.columnType(code);
     }
 }

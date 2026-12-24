@@ -16,8 +16,8 @@
 
 package org.jbpm.executor.cdi;
 
-import javax.enterprise.util.AnnotationLiteral;
-import javax.inject.Named;
+import jakarta.enterprise.util.AnnotationLiteral;
+import jakarta.inject.Named;
 
 public class NamedLiteral extends AnnotationLiteral<Named> implements Named {
 	

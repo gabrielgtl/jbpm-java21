@@ -16,9 +16,9 @@
 
 package org.jbpm.test.container.archive.ejbtransactions;
 
-import javax.ejb.Stateful;
-import javax.ejb.TransactionManagement;
-import javax.ejb.TransactionManagementType;
+import jakarta.ejb.Stateful;
+import jakarta.ejb.TransactionManagement;
+import jakarta.ejb.TransactionManagementType;
 
 import org.kie.api.runtime.KieSession;
 

@@ -19,23 +19,21 @@ package org.jbpm.runtime.manager.impl.jpa;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.Lob;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
 
 import org.kie.internal.runtime.error.ExecutionError;
 
 
 @Entity
 @Table(name = "ExecutionErrorInfo", indexes = {@Index(name = "IDX_ErrorInfo_pInstId", columnList = "PROCESS_INST_ID"), @Index(name = "IDX_ErrorInfo_errorAck", columnList = "ERROR_ACK")})
-@SequenceGenerator(name="execErrorInfoIdSeq", sequenceName="EXEC_ERROR_INFO_ID_SEQ", allocationSize=1)
 public class ExecutionErrorInfo extends ExecutionError implements Serializable {
 
 	private static final long serialVersionUID = 6669858787722894023L;
@@ -66,7 +64,7 @@ public class ExecutionErrorInfo extends ExecutionError implements Serializable {
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="execErrorInfoIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     public Long getId() {
         return id;
@@ -133,6 +131,13 @@ public class ExecutionErrorInfo extends ExecutionError implements Serializable {
         return super.getAcknowledged();
     }
 
+    // Hibernate 6 generates the access bridge in the setter's declaring class.
+    // Keep both accessors on the entity, not on different sides of the KIE API boundary.
+    @Override
+    protected void setAcknowledged(Short acknowledged) {
+        super.setAcknowledged(acknowledged);
+    }
+
     @Column(name="ERROR_ACK_BY")
     @Override
     public String getAcknowledgedBy() {
@@ -140,7 +145,7 @@ public class ExecutionErrorInfo extends ExecutionError implements Serializable {
     }
 
     @Column(name="ERROR_ACK_AT")
-    @Temporal(javax.persistence.TemporalType.TIMESTAMP)
+    @Temporal(jakarta.persistence.TemporalType.TIMESTAMP)
     @Override
     public Date getAcknowledgedAt() {
         return super.getAcknowledgedAt();
@@ -159,7 +164,7 @@ public class ExecutionErrorInfo extends ExecutionError implements Serializable {
     }
 
     @Column(name="ERROR_DATE")
-    @Temporal(javax.persistence.TemporalType.TIMESTAMP)
+    @Temporal(jakarta.persistence.TemporalType.TIMESTAMP)
     @Override
     public Date getErrorDate() {
         return super.getErrorDate();

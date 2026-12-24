@@ -18,7 +18,7 @@ package org.jbpm.executor.cdi.commands;
 
 import java.lang.reflect.Method;
 
-import javax.enterprise.inject.spi.BeanManager;
+import jakarta.enterprise.inject.spi.BeanManager;
 
 import org.jbpm.executor.cdi.CDIUtils;
 import org.jbpm.services.api.query.QueryResultMapper;

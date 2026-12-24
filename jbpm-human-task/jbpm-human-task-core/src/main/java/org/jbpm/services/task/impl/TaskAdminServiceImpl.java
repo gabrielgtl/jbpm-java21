@@ -58,7 +58,7 @@ public class TaskAdminServiceImpl implements TaskAdminService {
 
     public List<TaskSummary> getActiveTasks() {
         HashMap<String, Object> params = persistenceContext.addParametersToMap(
-                "status", Arrays.asList(Status.InProgress));
+                "status", Status.InProgress);
 
         return persistenceContext.queryWithParametersInTransaction("TasksByStatus", params,
                 ClassUtil.<List<TaskSummary>>castClass(List.class));
@@ -66,7 +66,7 @@ public class TaskAdminServiceImpl implements TaskAdminService {
 
     public List<TaskSummary> getActiveTasks(Date since) {
         HashMap<String, Object> params = persistenceContext.addParametersToMap(
-                "status", Arrays.asList(Status.InProgress),
+                "status", Status.InProgress,
                 "since", since);
 
         return persistenceContext.queryWithParametersInTransaction("TasksByStatusSince", params,
@@ -75,7 +75,7 @@ public class TaskAdminServiceImpl implements TaskAdminService {
 
     public List<TaskSummary> getCompletedTasks() {
         HashMap<String, Object> params = persistenceContext.addParametersToMap(
-                "status", Arrays.asList(Status.Completed));
+                "status", Status.Completed);
 
         return persistenceContext.queryWithParametersInTransaction("TasksByStatus", params,
                 ClassUtil.<List<TaskSummary>>castClass(List.class));
@@ -83,7 +83,7 @@ public class TaskAdminServiceImpl implements TaskAdminService {
 
     public List<TaskSummary> getCompletedTasks(Date since) {
         HashMap<String, Object> params = persistenceContext.addParametersToMap(
-                "status", Arrays.asList(Status.Completed),
+                "status", Status.Completed,
                 "since", since);
 
         return persistenceContext.queryWithParametersInTransaction("TasksByStatusSince", params,

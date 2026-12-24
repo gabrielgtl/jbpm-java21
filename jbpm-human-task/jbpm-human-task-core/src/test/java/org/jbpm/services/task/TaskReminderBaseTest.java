@@ -28,7 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMessage;
 
 import org.jbpm.services.task.impl.factories.TaskFactory;
 import org.jbpm.test.listener.task.CountDownTaskEventListener;
@@ -100,11 +100,11 @@ public abstract class TaskReminderBaseTest extends HumanTaskServicesBaseTest {
 
         MimeMessage msg = ((WiserMessage) wiser.getMessages().get(0)).getMimeMessage();
         assertEquals("ReminderWithNotificationReserved:you have new task to be started", msg.getSubject());
-        assertEquals("task is not started", msg.getContent());
+        assertEquals("task is not started", ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
 
         msg = ((WiserMessage) wiser.getMessages().get(1)).getMimeMessage();
         assertEquals("ReminderWithNotificationReserved:you have new task to be started", msg.getSubject());
-        assertEquals("task is not started", msg.getContent());
+        assertEquals("task is not started", ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
     }
 
     @Test(timeout=10000)
@@ -138,11 +138,11 @@ public abstract class TaskReminderBaseTest extends HumanTaskServicesBaseTest {
         MimeMessage msg = ((WiserMessage) wiser.getMessages().get(0)).getMimeMessage();
         assertEquals("ReminderWithNotificationInProgress:you have new task to be completed",
                 msg.getSubject());
-        assertEquals("task is not completed", msg.getContent());
+        assertEquals("task is not completed", ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
 
         msg = ((WiserMessage) wiser.getMessages().get(1)).getMimeMessage();
         assertEquals("ReminderWithNotificationInProgress:you have new task to be completed",
                 msg.getSubject());
-        assertEquals("task is not completed", msg.getContent());
+        assertEquals("task is not completed", ((String) msg.getContent()).replaceFirst("\\r\\n\\z", ""));
     }
 }

@@ -31,7 +31,7 @@ import static org.kie.internal.query.QueryParameterIdentifiers.TYPE_LIST;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.process.audit.AuditQueryCriteriaUtil;
 import org.jbpm.process.audit.JPAAuditLogService;

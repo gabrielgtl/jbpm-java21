@@ -48,17 +48,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Expression;
-import javax.persistence.criteria.Path;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-import javax.persistence.criteria.Subquery;
-import javax.persistence.metamodel.Attribute;
-import javax.persistence.metamodel.SingularAttribute;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+import jakarta.persistence.metamodel.Attribute;
+import jakarta.persistence.metamodel.SingularAttribute;
 
 import org.jbpm.query.jpa.data.QueryCriteria;
 import org.jbpm.query.jpa.data.QueryWhere;
@@ -203,8 +203,8 @@ public class AuditQueryCriteriaUtil extends QueryCriteriaUtil {
             
         Predicate predicate;
         if( LAST_VARIABLE_LIST.equals(criteria.getListId()) ) {
-            Subquery<VariableInstanceLog> maxIdSubQuery = query.subquery(VariableInstanceLog.class);
-            Root from = maxIdSubQuery.from(VariableInstanceLog.class);
+            Subquery<Long> maxIdSubQuery = query.subquery(Long.class);
+            Root<VariableInstanceLog> from = maxIdSubQuery.from(VariableInstanceLog.class);
             maxIdSubQuery.select(builder.max(from.get(VariableInstanceLog_.id)));
             maxIdSubQuery.groupBy(
                     from.get(VariableInstanceLog_.variableId), 

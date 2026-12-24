@@ -17,8 +17,8 @@ package org.jbpm.services.task.assignment;
 
 import java.io.StringReader;
 import java.util.Collections;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import org.jbpm.services.task.HumanTaskServiceFactory;
 import org.jbpm.services.task.assignment.impl.strategy.RoundRobinAssignmentStrategy;

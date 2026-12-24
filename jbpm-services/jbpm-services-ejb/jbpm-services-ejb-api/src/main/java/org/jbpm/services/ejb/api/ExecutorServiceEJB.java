@@ -16,7 +16,7 @@
 
 package org.jbpm.services.ejb.api;
 
-import javax.ejb.Local;
+import jakarta.ejb.Local;
 
 import org.kie.api.executor.Executor;
 import org.kie.internal.executor.api.ExecutorService;

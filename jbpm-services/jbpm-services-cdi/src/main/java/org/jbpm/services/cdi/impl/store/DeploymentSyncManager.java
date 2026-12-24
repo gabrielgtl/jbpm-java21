@@ -16,11 +16,11 @@
 
 package org.jbpm.services.cdi.impl.store;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
-import javax.inject.Named;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import javax.naming.InitialContext;
 
 import org.jbpm.kie.services.impl.store.DeploymentStore;

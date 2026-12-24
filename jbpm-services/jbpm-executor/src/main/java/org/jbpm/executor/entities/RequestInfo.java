@@ -22,22 +22,21 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.Lob;
-import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 import org.kie.api.executor.STATUS;
 
@@ -45,18 +44,18 @@ import org.kie.api.executor.STATUS;
 @Entity
 @Table(name = "RequestInfo", indexes = {@Index(name = "IDX_RequestInfo_status", columnList = "status"),
                                         @Index(name = "IDX_RequestInfo_owner", columnList = "owner")})
-@SequenceGenerator(name="requestInfoIdSeq", sequenceName="REQUEST_INFO_ID_SEQ")
 public class RequestInfo implements org.kie.internal.executor.api.RequestInfo, Serializable {
 
     private static final long serialVersionUID = 5823083735663566537L;
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="requestInfoIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name="timestamp")
     @Temporal(TemporalType.TIMESTAMP)
     private Date time;
     @Enumerated(EnumType.STRING)
+    @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.VARCHAR)
     private STATUS status;
     private String commandName;
     private String message;

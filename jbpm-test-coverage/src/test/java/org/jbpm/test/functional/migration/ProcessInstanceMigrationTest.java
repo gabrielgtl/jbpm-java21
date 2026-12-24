@@ -21,8 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
 
 import org.jbpm.persistence.processinstance.ProcessInstanceInfo;
 import org.jbpm.test.JbpmTestCase;
@@ -58,7 +58,7 @@ public class ProcessInstanceMigrationTest extends JbpmTestCase {
     private RuntimeEngine engine;
     private KieSession ksession;
     private TaskService taskService;
-    private javax.transaction.TransactionManager transactionManager;
+    private jakarta.transaction.TransactionManager transactionManager;
 
     @Before
     public void init() throws Exception {

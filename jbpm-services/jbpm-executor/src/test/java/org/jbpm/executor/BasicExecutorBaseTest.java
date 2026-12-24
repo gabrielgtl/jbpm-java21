@@ -28,11 +28,12 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.naming.InitialContext;
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.transaction.UserTransaction;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.transaction.UserTransaction;
 
 import org.jbpm.executor.impl.ExecutorServiceImpl;
+import org.jbpm.runtime.manager.impl.jpa.EntityManagerFactoryManager;
 import org.jbpm.executor.impl.jpa.ExecutorJPAAuditService;
 import org.jbpm.executor.test.CountDownAsyncJobListener;
 import org.junit.After;
@@ -72,6 +73,7 @@ public abstract class BasicExecutorBaseTest {
 
     @After
     public void tearDown() {
+        EntityManagerFactoryManager.get().remove("org.jbpm.executor");
         executorService.clearAllRequests();
         executorService.clearAllErrors();
         
@@ -313,6 +315,8 @@ public abstract class BasicExecutorBaseTest {
     
     @Test(timeout=10000)
     public void cleanupLogExecutionTest() throws InterruptedException {
+        // A second factory would recreate the test schema during cleanup.
+        EntityManagerFactoryManager.get().addEntityManagerFactory("org.jbpm.executor", emf);
         CountDownAsyncJobListener countDownListener = configureListener(3);
         CommandContext ctxCMD = new CommandContext();
         ctxCMD.setData("businessKey", UUID.randomUUID().toString());

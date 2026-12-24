@@ -1,4 +1,5 @@
 # jBPM 7 en Java 21
+[Estado de la migración a Jakarta y Spring Boot 3](jakarta/README.md)
 
 ## Retomar el trabajo
 

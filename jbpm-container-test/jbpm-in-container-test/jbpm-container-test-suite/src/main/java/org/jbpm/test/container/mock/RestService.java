@@ -16,18 +16,18 @@
 
 package org.jbpm.test.container.mock;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Application;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.Provider;
 
 import org.jboss.resteasy.plugins.server.undertow.UndertowJaxrsServer;
-import org.jboss.resteasy.spi.ResteasyDeployment;
+import org.jboss.resteasy.core.ResteasyDeploymentImpl;
 
 import static io.undertow.Undertow.builder;
 import static java.util.Collections.singletonList;
@@ -50,7 +50,7 @@ public class RestService {
     public static void start() {
         server = new UndertowJaxrsServer();
         server.start(builder().addHttpListener(PORT, HOST));
-        ResteasyDeployment deployment = new ResteasyDeployment();
+        ResteasyDeploymentImpl deployment = new ResteasyDeploymentImpl();
         deployment.setApplication(new Application());
         deployment.setResources(singletonList(new Resource()));
         server.deploy(deployment);

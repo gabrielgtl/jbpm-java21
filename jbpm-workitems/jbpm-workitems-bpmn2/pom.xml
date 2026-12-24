@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-workitems</artifactId>
-    <version>7.74.1.Final-java21</version>
+    <version>7.74.1.Final-java21-jakarta</version>
   </parent>
 
   <artifactId>jbpm-workitems-bpmn2</artifactId>
@@ -85,8 +85,8 @@
       <scope>test</scope>
       <exclusions>
         <exclusion>
-          <groupId>javax.servlet</groupId>
-          <artifactId>javax.servlet-api</artifactId>
+          <groupId>jakarta.servlet</groupId>
+          <artifactId>jakarta.servlet-api</artifactId>
         </exclusion>
       </exclusions>
     </dependency>
@@ -97,12 +97,22 @@
     </dependency>
 
     <dependency>
+      <groupId>javax.inject</groupId>
+      <artifactId>javax.inject</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>javax.enterprise</groupId>
+      <artifactId>cdi-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.kie</groupId>
       <artifactId>kie-ci</artifactId>
       <scope>test</scope>
       <exclusions>
         <exclusion>
-          <groupId>javax.annotation</groupId>
+          <groupId>jakarta.annotation</groupId>
           <artifactId>jsr250-api</artifactId>
         </exclusion>
       </exclusions>
@@ -154,8 +164,8 @@
        <scope>test</scope>
     </dependency>
     <dependency>
-       <groupId>com.sun.activation</groupId>
-       <artifactId>jakarta.activation</artifactId>
+       <groupId>org.eclipse.angus</groupId>
+       <artifactId>angus-activation</artifactId>
        <scope>test</scope>
     </dependency>
   </dependencies>

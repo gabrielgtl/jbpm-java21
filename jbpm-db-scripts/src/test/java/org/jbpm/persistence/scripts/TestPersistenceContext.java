@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 import org.jbpm.persistence.scripts.oldentities.ProcessInstanceInfo;
 import org.jbpm.persistence.scripts.oldentities.SessionInfo;

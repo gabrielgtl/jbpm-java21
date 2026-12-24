@@ -29,8 +29,8 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.Persistence;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
 import org.jbpm.executor.ExecutorServiceFactory;
 import org.jbpm.process.instance.impl.demo.SystemOutWorkItemHandler;

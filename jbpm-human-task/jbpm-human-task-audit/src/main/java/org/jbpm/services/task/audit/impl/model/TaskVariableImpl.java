@@ -19,7 +19,7 @@ package org.jbpm.services.task.audit.impl.model;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 import org.kie.internal.task.api.TaskVariable;
 import org.slf4j.Logger;
@@ -31,7 +31,6 @@ import org.slf4j.LoggerFactory;
         @Index(name = "IDX_TaskVariableImpl_pInstId", columnList = "processInstanceId"),
         @Index(name = "IDX_TaskVariableImpl_processId", columnList = "processId")
 })
-@SequenceGenerator(name = "taskVarIdSeq", sequenceName = "TASK_VAR_ID_SEQ", allocationSize = 1)
 public class TaskVariableImpl implements TaskVariable, Serializable {
 
     private static final long serialVersionUID = 5388016330549830048L;
@@ -41,7 +40,7 @@ public class TaskVariableImpl implements TaskVariable, Serializable {
     private final int VARIABLE_LOG_LENGTH = Integer.parseInt(System.getProperty("org.jbpm.task.var.log.length", "4000"));
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "taskVarIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private Long taskId;

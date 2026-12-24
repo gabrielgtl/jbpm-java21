@@ -37,7 +37,7 @@
    </security-role>
 
   <context-param>
-    <param-name>javax.ws.rs.Application</param-name>
+    <param-name>jakarta.ws.rs.Application</param-name>
     <param-value>org.jbpm.test.container.archive.registerrestservice.RegisterApplication</param-value>
   </context-param>
   

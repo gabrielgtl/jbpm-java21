@@ -18,7 +18,7 @@ package org.jbpm.kie.services.impl.model;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 
 import org.jbpm.services.api.model.VariableDesc;
 

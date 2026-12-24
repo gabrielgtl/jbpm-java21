@@ -16,7 +16,7 @@
 
 package org.jbpm.process.audit.strategy;
 
-import javax.persistence.EntityManager;
+import jakarta.persistence.EntityManager;
 
 public interface PersistenceStrategy {
 

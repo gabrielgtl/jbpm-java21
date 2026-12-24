@@ -22,15 +22,14 @@ import java.io.ObjectInput;
 import java.io.ObjectOutput;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.ManyToOne;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 import org.kie.api.task.model.Content;
 import org.kie.api.task.model.User;
@@ -42,11 +41,10 @@ import org.kie.internal.task.api.model.InternalAttachment;
        indexes = {@Index(name = "IDX_Attachment_Id",  columnList="attachedBy_id"),
                   @Index(name = "IDX_Attachment_DataId", columnList="TaskData_Attachments_Id")})
 
-@SequenceGenerator(name="attachmentIdSeq", sequenceName="ATTACHMENT_ID_SEQ", allocationSize=1)
 public class AttachmentImpl implements InternalAttachment {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator="attachmentIdSeq")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long   id = 0L;
 

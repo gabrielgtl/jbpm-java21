@@ -31,10 +31,13 @@ public class JbpmDialectResolver implements DialectResolver {
     @Override
     public Dialect resolveDialect(DialectResolutionInfo info){
         Dialect d;
+        if ("H2".equals(info.getDatabaseName()) && info.getDatabaseMajorVersion() < 2) {
+            return new org.hibernate.community.dialect.H2LegacyDialect();
+        }
         if ("Adaptive Server Enterprise".equals(info.getDatabaseName())) {
            return new SybaseJbpmDialect(); 
         } else {
-            d = StandardDialectResolver.INSTANCE.resolveDialect(info);
+            d = new StandardDialectResolver().resolveDialect(info);
         }
         logger.info("resolveDialect: {}", d);
         return d;

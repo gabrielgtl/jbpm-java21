@@ -16,11 +16,11 @@
 
 package org.jbpm.kie.services.impl;
 
-import javax.annotation.PostConstruct;
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.MessageListener;
-import javax.persistence.EntityManagerFactory;
+import jakarta.annotation.PostConstruct;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.jms.MessageListener;
+import jakarta.persistence.EntityManagerFactory;
 
 import org.jbpm.process.audit.jms.AsyncAuditLogReceiver;
 import org.jbpm.runtime.manager.impl.jpa.EntityManagerFactoryManager;

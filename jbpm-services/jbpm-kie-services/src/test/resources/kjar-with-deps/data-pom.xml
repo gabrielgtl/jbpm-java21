@@ -5,7 +5,7 @@
   <version>1.0.0</version>
   <dependencies>
    <dependency>
-     <groupId>org.jboss.spec.javax.xml.bind</groupId>
+     <groupId>org.jboss.spec.jakarta.xml.bind</groupId>
      <artifactId>jboss-jaxb-api_2.3_spec</artifactId>
      <version>1.0.1.Final</version>
      <scope>provided</scope>

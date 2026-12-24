@@ -16,8 +16,8 @@
 
 package org.jbpm.services.ejb.impl;
 
-import javax.ejb.EJB;
-import javax.ejb.Stateless;
+import jakarta.ejb.EJB;
+import jakarta.ejb.Stateless;
 
 import org.jbpm.kie.services.impl.ProcessServiceImpl;
 import org.jbpm.services.api.DeploymentService;

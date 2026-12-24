@@ -24,18 +24,17 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Index;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.Version;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.Version;
 
 import org.kie.internal.task.api.model.InternalTaskData;
 import org.kie.internal.task.api.model.TaskEvent;
@@ -45,13 +44,12 @@ import org.kie.internal.task.api.model.TaskEvent;
  */
 @Entity
 @Table(name = "TaskEvent", indexes = {@Index(name = "IDX_TaskEvent_taskId", columnList = "taskId"), @Index(name = "IDX_TaskEvent_processInstanceId", columnList = "processInstanceId")})
-@SequenceGenerator(name = "taskEventIdSeq", sequenceName = "TASK_EVENT_ID_SEQ")
 public class TaskEventImpl implements TaskEvent, Serializable {
 
   private static final long serialVersionUID = 6304722095353315479L;
 
   @Id
-  @GeneratedValue(strategy = GenerationType.AUTO, generator = "taskEventIdSeq")
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "id")
   private Long id;
 
@@ -64,6 +62,7 @@ public class TaskEventImpl implements TaskEvent, Serializable {
   private Long workItemId;
 
   @Enumerated(EnumType.STRING)
+  @org.hibernate.annotations.JdbcTypeCode(java.sql.Types.VARCHAR)
   private TaskEventType type;
 
   private Long processInstanceId;
@@ -78,7 +77,7 @@ public class TaskEventImpl implements TaskEvent, Serializable {
   
   private String currentOwner;
 
-  @Temporal(javax.persistence.TemporalType.TIMESTAMP)
+  @Temporal(jakarta.persistence.TemporalType.TIMESTAMP)
   private Date logTime;
 
   public TaskEventImpl() {
