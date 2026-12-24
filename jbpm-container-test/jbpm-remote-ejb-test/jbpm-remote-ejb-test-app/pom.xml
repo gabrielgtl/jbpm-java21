@@ -6,7 +6,7 @@
   <parent>
     <artifactId>jbpm-remote-ejb-test</artifactId>
     <groupId>org.jbpm</groupId>
-    <version>7.67.0.Final</version>
+    <version>7.74.1.Final-java21</version>
   </parent>
 
   <artifactId>jbpm-remote-ejb-test-app</artifactId>
@@ -145,7 +145,7 @@
 
     <!-- JDK11 dependency -->
     <dependency>
-      <groupId>com.sun.xml.bind</groupId>
+      <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-xjc</artifactId>
       <scope>runtime</scope>
     </dependency>

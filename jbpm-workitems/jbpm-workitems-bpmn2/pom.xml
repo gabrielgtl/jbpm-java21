@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-workitems</artifactId>
-    <version>7.67.0.Final</version>
+    <version>7.74.1.Final-java21</version>
   </parent>
 
   <artifactId>jbpm-workitems-bpmn2</artifactId>
@@ -149,7 +149,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-       <groupId>com.sun.xml.bind</groupId>
+       <groupId>org.glassfish.jaxb</groupId>
        <artifactId>jaxb-xjc</artifactId>
        <scope>test</scope>
     </dependency>

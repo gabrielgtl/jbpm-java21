@@ -103,9 +103,11 @@
     create table TimerMappingInfo (
     	id numeric(19,0) identity not null,
     	externalTimerId varchar(255), 
-    	kieSessionId numeric(19,0) not null, 
-    	timerId numeric(19,0) not null, 
-    	uuid varchar(255) not null, 
+    	kieSessionId numeric(19,0) not null,
+    	processInstanceId numeric(19,0), 
+    	timerId numeric(19,0), 
+    	uuid varchar(255) not null,
+    	info image,
     	primary key (id)
     );
 
@@ -778,7 +780,7 @@
     create index IDX_TaskEvent_taskId on TaskEvent (taskId);
     create index IDX_TaskEvent_processInstanceId on TaskEvent (processInstanceId);
 
-    create index IDX_EventTypes_element ON EventTypes(element);
+    create index IDX_EventTypes_IdElement ON EventTypes(InstanceId,element);
 
     create index IDX_CMI_Context ON ContextMappingInfo(CONTEXT_ID);    
     create index IDX_CMI_KSession ON ContextMappingInfo(KSESSION_ID);    

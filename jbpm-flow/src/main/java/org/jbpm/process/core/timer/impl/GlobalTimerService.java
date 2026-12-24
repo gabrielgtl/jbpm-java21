@@ -107,8 +107,8 @@ public class GlobalTimerService implements TimerService, InternalSchedulerServic
             } else {
                 // check if the given job is already scheduled
                 for (GlobalJobHandle handle : jobHandles) {
-                    long timerId = handle.getTimerId();
-                    if (timerId == processCtx.getTimer().getId()) {
+                    Long timerId = handle.getTimerId();
+                    if (timerId != null && timerId == processCtx.getTimer().getId()) {
                         // this timer job is already registered
                         return handle;
                     }
@@ -125,14 +125,19 @@ public class GlobalTimerService implements TimerService, InternalSchedulerServic
         return registerJobHandle(job, ctx, trigger);
     }
 
+    public void removeJobByTimerId(long processInstanceId, long timerId) {
+        TimerJobInstance instance = this.schedulerService.getTimerJobInstance(processInstanceId, timerId);
+        if (instance != null) {
+            removeJob(instance.getJobHandle());
+        }
+    }
+
     @Override
     public boolean removeJob(JobHandle jobHandle) {
         if (jobHandle == null) {
             return false;
         }
         this.schedulerService.invalidate(jobHandle);
-
-        listeners.forEach(listener -> listener.fireTimerCancelled(jobHandle));
 
         if (startTimerJobs.contains(jobHandle)) {
             logger.debug("Start Job timer handle found {} removed", jobHandle.getId());
@@ -166,7 +171,9 @@ public class GlobalTimerService implements TimerService, InternalSchedulerServic
     }
 
     private boolean unregisterJobHandle(JobHandle jobHandle) {
-        return this.schedulerService.removeJob(jobHandle);
+        boolean jobRemoved = this.schedulerService.removeJob(jobHandle);
+        listeners.forEach(listener -> listener.fireTimerCancelled(jobHandle));
+        return jobRemoved;
     }
 
     @Override
@@ -335,12 +342,16 @@ public class GlobalTimerService implements TimerService, InternalSchedulerServic
             super(id);
         }
         
-        public long getTimerId() {
+        public Long getTimerId() {
             JobContext ctx = this.getTimerJobInstance().getJobContext();
             if (ctx instanceof SelfRemovalJobContext) {
                 ctx = ((SelfRemovalJobContext) ctx).getJobContext();
             }
-            return ((ProcessJobContext)ctx).getTimer().getId();
+            if (ctx instanceof ProcessJobContext) {
+                return ((ProcessJobContext)ctx).getTimer().getId();
+            } else {
+                return null;
+            }
         }
     
         public long getSessionId() {

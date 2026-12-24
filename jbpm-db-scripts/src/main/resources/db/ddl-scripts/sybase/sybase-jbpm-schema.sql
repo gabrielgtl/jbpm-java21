@@ -112,8 +112,10 @@
     	id numeric(19,0) identity not null, 
     	externalTimerId varchar(255), 
     	kieSessionId numeric(19,0) not null, 
-    	timerId numeric(19,0) not null, 
+    	processInstanceId numeric(19,0), 
+    	timerId numeric(19,0), 
     	uuid varchar(255) not null, 
+    	info image null,
     	primary key (id)
     )
     go
@@ -924,7 +926,7 @@
     create index IDX_TaskEvent_processInstanceId on TaskEvent (processInstanceId)
     go
 
-    create index IDX_EventTypes_element ON EventTypes(element)
+    create index IDX_EventTypes_IdElement ON EventTypes(InstanceId,element)
     go
 
     create index IDX_CMI_Context ON ContextMappingInfo(CONTEXT_ID)

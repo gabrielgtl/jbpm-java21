@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-in-container-test</artifactId>
-    <version>7.67.0.Final</version>
+    <version>7.74.1.Final-java21</version>
   </parent>
 
   <artifactId>jbpm-container-test-suite</artifactId>
@@ -43,27 +43,27 @@
       <dependency>
         <groupId>org.jbpm</groupId>
         <artifactId>idep-jbpm-ejb-services</artifactId>
-        <version>${version.org.kie}</version>
+        <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jbpm</groupId>
         <artifactId>idep-hibernate-core</artifactId>
-        <version>${version.org.kie}</version>
+        <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jbpm</groupId>
         <artifactId>idep-jbpm</artifactId>
-        <version>${version.org.kie}</version>
+        <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jbpm</groupId>
         <artifactId>idep-jbpm-persistence</artifactId>
-        <version>${version.org.kie}</version>
+        <version>${project.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jbpm</groupId>
         <artifactId>idep-rest</artifactId>
-        <version>${version.org.kie}</version>
+        <version>${project.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
@@ -184,7 +184,7 @@
       <artifactId>jbpm-bpmn2</artifactId>
     </dependency>
     <dependency> <!-- Dynamic dependency -->
-      <groupId>com.sun.xml.bind</groupId>
+      <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-xjc</artifactId>
       <scope>test</scope>
     </dependency>
@@ -358,13 +358,6 @@
     <dependency>
       <groupId>jakarta.activation</groupId>
       <artifactId>jakarta.activation-api</artifactId>
-      <scope>test</scope>
-    </dependency>
-
-    <!-- Needed for JDK 11 -->
-    <dependency>
-      <groupId>com.sun.xml.bind</groupId>
-      <artifactId>jaxb-impl</artifactId>
       <scope>test</scope>
     </dependency>
 

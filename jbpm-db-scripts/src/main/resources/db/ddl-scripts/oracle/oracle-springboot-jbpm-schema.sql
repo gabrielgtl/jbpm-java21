@@ -75,7 +75,7 @@ create table task_comment (id number(19,0) not null, addedAt timestamp, text clo
 create table TaskDef (id number(19,0) not null, name varchar2(255 char), priority number(10,0) not null, primary key (id));
 create table TaskEvent (id number(19,0) not null, correlationKey varchar2(255 char), logTime timestamp, message varchar2(255 char), processInstanceId number(19,0), processType number(10,0), taskId number(19,0), type varchar2(255 char), userId varchar2(255 char), OPTLOCK number(10,0), workItemId number(19,0), currentOwner varchar2(255), primary key (id));
 create table TaskVariableImpl (id number(19,0) not null, modificationDate timestamp, name varchar2(255 char), processId varchar2(255 char), processInstanceId number(19,0), taskId number(19,0), type number(10,0), value varchar2(4000 char), primary key (id));
-create table TimerMappingInfo (id number(19,0) not null, externalTimerId varchar2(255 char), kieSessionId number(19,0) not null, timerId number(19,0) not null, uuid varchar2(255 char) not null, primary key (id));
+create table TimerMappingInfo (id number(19,0) not null, externalTimerId varchar2(255 char), kieSessionId number(19,0) not null, processInstanceId number(19,0), timerId number(19,0), uuid varchar2(255 char) not null, info blob, primary key (id));
 create table VariableInstanceLog (id number(19,0) not null, log_date timestamp, externalId varchar2(255 char), oldValue varchar2(255 char), processId varchar2(255 char), processInstanceId number(19,0) not null, value varchar2(255 char), variableId varchar2(255 char), variableInstanceId varchar2(255 char), primary key (id));
 create table WorkItemInfo (workItemId number(19,0) not null, creationDate timestamp, name varchar2(255 char), processInstanceId number(19,0) not null, state number(19,0) not null, OPTLOCK number(10,0), workItemByteArray blob, primary key (workItemId));
 create index IDX_Attachment_Id on Attachment (attachedBy_id);
@@ -114,7 +114,7 @@ alter table DeploymentStore add constraint UK85rgskt09thd8mkkfl3tb0y81 unique (D
 create index IDX_ErrorInfo_Id on ErrorInfo (REQUEST_ID);
 create index IDX_Escalation_Id on Escalation (Deadline_Escalation_Id);
 create index IDX_EventTypes_Id on EventTypes (InstanceId);
-create index IDX_EventTypes_element on EventTypes (element);
+create index IDX_EventTypes_IdElement ON EventTypes(InstanceId,element);
 create index IDX_ErrorInfo_pInstId on ExecutionErrorInfo (PROCESS_INST_ID);
 create index IDX_ErrorInfo_errorAck on ExecutionErrorInfo (ERROR_ACK);
 create index IDX_I18NText_SubjId on I18NText (Task_Subjects_Id);

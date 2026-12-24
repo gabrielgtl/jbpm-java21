@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-event-emitters</artifactId>
-    <version>7.67.0.Final</version>
+    <version>7.74.1.Final-java21</version>
   </parent>
   <artifactId>jbpm-event-emitters-elasticsearch</artifactId>
   <name>jBPM :: Event Emitters :: ElasticSearch</name>
@@ -62,6 +62,11 @@
     <dependency>
       <groupId>org.jbpm</groupId>
       <artifactId>jbpm-flow-builder</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jbpm</groupId>
+      <artifactId>jbpm-bpmn2</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

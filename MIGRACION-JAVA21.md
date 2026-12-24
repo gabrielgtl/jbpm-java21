@@ -15,9 +15,12 @@ archivos `META-INF/maven/*/*/pom.properties` suelen incluir `groupId`,
 del datasource y qué componente administra las transacciones y los timers.
 
 Este clon proviene de [kiegroup/jbpm](https://github.com/kiegroup/jbpm), con el
-remoto `upstream` y la rama local `migration/java21` sobre el tag comunitario
-`7.67.0.Final` (`2e569bdcbe564c90167c86c5091273de629aed1b`). Es una base
-provisional. Red Hat documenta que RHPAM 7.13 incorpora jBPM 7.67 con parches
+remoto `upstream`. La rama `migration/java21-7.74.1` parte del tag comunitario
+`7.74.1.Final`, la versión que usa el proyecto consumidor (fase 0 cerrada para
+la versión; falta el inventario de despliegue). Los módulos de jBPM se publican
+como `7.74.1.Final-java21` y el BOM `jbpm-java21-bom` los fija para los
+consumidores. La rama `migration/java21` conserva el trabajo anterior sobre
+`7.67.0.Final` (`2e569bdcbe564c90167c86c5091273de629aed1b`). Red Hat documenta que RHPAM 7.13 incorpora jBPM 7.67 con parches
 propios y que su matriz de JVM incluye Java 8 y 11.
 [Componentes de RHPAM 7](https://access.redhat.com/articles/3463751) ·
 [Configuraciones soportadas](https://access.redhat.com/kb/3405381) ·
@@ -232,7 +235,9 @@ done
 Narayana requiere un puerto local para inicializar el datasource de pruebas.
 El asterisco selecciona los tres casos parametrizados de Surefire. Con el
 nombre exacto del método, Surefire 2.22.1 informa cero casos BPMN.
-El perfil Maven de Nashorn se activa según el JDK que ejecuta Maven. Para
+En esa revisión el perfil Maven de Nashorn se activaba según el JDK que
+ejecuta Maven. Hoy el perfil `standalone-nashorn` ya no existe: Nashorn es una
+dependencia fija de `jbpm-flow` y el comando siguiente no necesita `-P`. Para
 empaquetar Flow y Flow Builder con Java 11 y ejecutar JavaScript en Java 21,
 activamos el perfil explícitamente. En el árbol de comprobación con el mismo
 parche, ejecutamos este comando con `JAVA_HOME` apuntando a Temurin 11,
@@ -281,6 +286,102 @@ secuencias. Para repetir localmente, ejecutar `python3 run.py` desde
 verificados están en `.local/history-lab/trial-y3vtzhlb/`. El alcance es un
 proceso de señal con variable de texto en H2. La validación del despliegue
 real requiere sus versiones, modelo, motor de base y copia representativa.
+
+**Rebase a 7.74.1.Final y versión propia (22 de diciembre de 2026).** El
+proyecto consumidor usa `7.74.1.Final`, así que la rama
+`migration/java21-7.74.1` parte de ese tag con los dos commits de migración
+aplicados sin conflictos. 7.74.1 sigue trayendo MVEL 2.4.15.Final, por lo que
+el override a 2.5.2.Final sigue siendo necesario. Con JDK 21.0.9 y Maven 3.8.1,
+`-pl jbpm-bpmn2 -am clean test` contabilizó 1.577 casos, 68 omitidos y dos
+fallos en `BPMN2XMLTest`. Esos dos fallos comparan el mensaje del parser XML en
+inglés y el sistema estaba en español; con
+`JAVA_TOOL_OPTIONS="-Duser.language=en -Duser.country=US"` pasan.
+
+Con Maven 3.9.12 el build se corta en `jbpm-flow` porque la regla
+`no-managed-deps` (EnforceManagedDepsRule, configurada por `kie-parent`) no
+reconoce la gestión de `nashorn-core`. Con Maven 3.8.1 la misma fase pasa.
+Esta restricción y la del locale quedaron resueltas ese mismo día (ver abajo).
+
+Después los módulos pasaron a `7.74.1.Final-java21`. El pom raíz declara su
+versión y fija con `${project.version}` los 101 artefactos del reactor que
+gestiona `jbpm-bom`, por encima de los imports de BOM. Drools y KIE siguen en
+`7.74.1.Final`. El BOM `jbpm-java21-bom` no tiene padre y se instala aparte
+con `-f`: dentro del reactor, `enforce-plugin-versions` falla en el pom raíz.
+La misma selección con `clean install` y locale en inglés pasó sin fallos
+(1.577 casos, 68 omitidos). El consumidor de `docs/java21/consumidor`, que
+importa el BOM y declara `jbpm-bpmn2` sin versión, pasó su prueba, y su
+`dependency:tree` solo muestra `org.jbpm:*:7.74.1.Final-java21`, sin JAR de
+jBPM de Maven Central.
+
+**Reactor completo y reanudación en 7.74.1 (22 de diciembre de 2026).** Con
+JDK 21.0.9, Maven 3.9.12 y el sistema en español, sobre `2f036b0a8` más estos
+cambios:
+
+- Nashorn (`jbpm-flow`) y `jakarta.activation-api` (`jbpm-human-task-core`)
+  pasan de perfiles por JDK a dependencias fijas. Así `no-managed-deps` las
+  acepta en Maven 3.9.
+- `WidInfo` tolera `AnnotationTypeMismatchException`, que javac lanza desde
+  JDK 17 al leer el valor por defecto de `@Wid.serviceInfo`.
+- Los tests CDI abren `java.base/java.lang` para Weld 3.1. Una aplicación con
+  Weld fuera de un servidor necesita el mismo flag.
+- Los tests ya no dependen del idioma del parser XML, de `Field.modifiers` ni
+  de un puerto SMTP al azar.
+
+Los últimos reportes de los 35 módulos con pruebas ejecutadas suman 4.407
+casos, 123 omitidos, sin fallos ni errores. Son de varias corridas por módulo
+del mismo día, no de una sola corrida del reactor. Incluyen BPMN2 (1.103 casos,
+58 omitidos) y `jbpm-test-coverage` (548 casos, 24 omitidos), que requiere
+`-Dintegration-tests -DskipTests=false`. No se ejecutaron
+`jbpm-executor-ejb`, `jbpm-services-ejb-impl`, `jbpm-services-ejb-client` ni
+`jbpm-container-test`: el tag los trae desactivados o necesitan un servidor de
+aplicaciones.
+
+La prueba de [reanudación y vuelta atrás](docs/java21/reanudacion/README.md)
+pasó con los artefactos finales: original en Java 11, fork en Java 21 y
+original otra vez. Señal, tarea humana y timer terminaron una sola vez en cada
+cruce, y el esquema quedó idéntico con un usuario sin permisos DDL. Evidencia
+en `.local/evidence/dec22-*.log` y `.local/reanudacion/trial-RNM95p/`.
+
+Siguiente paso: completar el inventario de la fase 0 (motor de base, servidor,
+JTA, Quartz, KJAR) y repetir la fase 4 con una copia de la base real.
+
+**Análisis de compatibilidad (24 de diciembre de 2026).** Sobre `4f2bbe215`,
+con Maven 3.9.12, JBR 21.0.9 y Temurin 21.0.13.1, revisamos el reactor
+completo contra Java 21: una compilación de diagnóstico con `release 21`, un
+escaneo de las referencias al JDK de jBPM y de sus 240 JAR de terceros, y
+pruebas de XStream, CLDR, charset y JAXB. El estado, las decisiones
+pendientes y el plan por etapas quedaron en el
+[plan de compatibilidad](docs/java21/PLAN-COMPATIBILIDAD.md). Cambios:
+
+- `JAASUserGroupCallbackImpl` lanzaba `NoClassDefFoundError` en Java 14+
+  porque usaba `java.security.acl.Group`. Ahora busca la interfaz por nombre;
+  lo cubre `JAASUserGroupCallbackImplTest`.
+- El pom raíz gestiona `org.ow2.asm:asm` en 7.3.1, la versión contra la que
+  se compiló Nashorn 15.7.
+- La guía de setup documenta `jaxb-runtime` 2.3.6 y los `--add-opens` de
+  XStream, y el consumidor de ejemplo los comprueba.
+
+El reactor completo se ejecutó en una sola corrida con este comando:
+
+```bash
+mvn -B -ntp -s docs/java21/maven-settings.xml -Dmaven.repo.local="$PWD/.local/m2" \
+  -fae -Dmaven.test.failure.ignore=true -Dintegration-tests test
+```
+
+En JBR, sobre `4f2bbe215`, contabilizó 4.407 casos en 35 módulos, 123
+omitidos, sin fallos ni errores, en 1 h 16 min. Con los cambios, un
+`clean install` en JBR ejecutó las pruebas de 34 módulos: 3.861 casos, 100
+omitidos, sin fallos ni errores, es decir, los mismos más los dos de JAAS y
+sin `jbpm-test-coverage`, que requiere `-Dintegration-tests`. La misma suite
+en Temurin 21.0.13.1 se cortó en `jbpm-runtime-manager` porque otro build en
+la carpeta borró `jbpm-flow/target/`, y queda por repetir. El
+consumidor de ejemplo falla sin `jaxb-runtime` ni los flags y pasa con ellos,
+y la prueba de reanudación pasó con el fork en Temurin 21.0.13.1. Evidencia en
+`.local/evidence/dec24-*`, `.local/evidence/dec24-probes/` y
+`.local/reanudacion/trial-M2cii8/`.
+
+Siguiente paso: la etapa 1 del plan, el inventario del runtime original, que
+decide charset, formatos de fecha, roles JAAS y contenedor.
 
 En cada sesión registrar fecha, commit, variante de runtime probada, versión
 de JDK y Maven, comando, resultado, ruta local de evidencia y siguiente paso.

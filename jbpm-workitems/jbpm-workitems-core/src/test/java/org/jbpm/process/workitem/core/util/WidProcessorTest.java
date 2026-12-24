@@ -380,7 +380,7 @@ public class WidProcessorTest {
                      widMavenDepends[0].version());
 
         // no service info specified - test for defaults
-        WidService service = widInfo.serviceInfo();
+        WidService service = WidInfo.serviceInfoOf(widInfo);
         assertEquals("",
                      service.category());
         assertEquals("",
@@ -475,7 +475,7 @@ public class WidProcessorTest {
                      widMavenDepends[0].version());
 
         // no service info specified - test for defaults
-        WidService service = widInfo.serviceInfo();
+        WidService service = WidInfo.serviceInfoOf(widInfo);
         assertEquals("",
                      service.category());
         assertEquals("",
@@ -698,7 +698,7 @@ public class WidProcessorTest {
         assertEquals("1.0",
                      widMavenDepends[0].version());
 
-        WidService service = widInfo.serviceInfo();
+        WidService service = WidInfo.serviceInfoOf(widInfo);
         assertEquals("testService",
                      service.category());
         assertEquals("testServiceDescription",
@@ -803,7 +803,7 @@ public class WidProcessorTest {
                      widMavenDepends[0].version());
 
         // no service info specified - test for defaults
-        WidService service = widInfo.serviceInfo();
+        WidService service = WidInfo.serviceInfoOf(widInfo);
         assertEquals("testService",
                      service.category());
         assertEquals("testServiceDescription",
@@ -908,7 +908,7 @@ public class WidProcessorTest {
                      widMavenDepends[0].version());
 
         // no service info specified - test for defaults
-        WidService service = widInfo.serviceInfo();
+        WidService service = WidInfo.serviceInfoOf(widInfo);
         assertEquals("testService",
                      service.category());
         assertEquals("testServiceDescription",

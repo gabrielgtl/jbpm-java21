@@ -20,6 +20,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.net.ServerSocket;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -71,10 +72,11 @@ public class SendHtmlTest {
         uniqueTestNum = random.nextInt(Integer.MAX_VALUE);
 
         emailHost = "localhost";
+        // Ask the OS for a free port: a random one could already be in use.
         int emailPortInt;
-        do {
-            emailPortInt = random.nextInt((2*Short.MAX_VALUE-1));
-        } while( emailPortInt < 4096 );
+        try (ServerSocket socket = new ServerSocket(0)) {
+            emailPortInt = socket.getLocalPort();
+        }
 
         emailPort = Integer.toString(emailPortInt);
 

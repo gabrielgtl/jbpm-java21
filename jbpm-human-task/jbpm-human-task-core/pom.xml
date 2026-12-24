@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.jbpm</groupId>
     <artifactId>jbpm-human-task</artifactId>
-    <version>7.67.0.Final</version>
+    <version>7.74.1.Final-java21</version>
   </parent>
   <artifactId>jbpm-human-task-core</artifactId>
   <packaging>bundle</packaging>
@@ -29,6 +29,12 @@
   </properties>
   
   <dependencies>
+    <!-- Was in a JDK 11+ profile; the fork always runs on 11+, and the enforcer's no-managed-deps rule
+         rejects managed dependencies declared in profiles on Maven 3.9. -->
+    <dependency>
+      <groupId>jakarta.activation</groupId>
+      <artifactId>jakarta.activation-api</artifactId>
+    </dependency>
   <dependency>
     <groupId>com.google.protobuf</groupId>
     <artifactId>protobuf-java</artifactId>
@@ -309,18 +315,4 @@
 
   </build>
   
-  <profiles>
-    <profile>
-      <id>jdk-11-compile</id>
-      <activation>
-        <jdk>[11,)</jdk>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>jakarta.activation</groupId>
-          <artifactId>jakarta.activation-api</artifactId>
-        </dependency>
-      </dependencies>
-    </profile>
-  </profiles>
 </project>

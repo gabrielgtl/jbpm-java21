@@ -16,6 +16,9 @@
 package org.jbpm.runtime.manager.impl;
 
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -23,7 +26,9 @@ import java.util.Map.Entry;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 
+import org.drools.core.time.JobContext;
 import org.drools.core.time.JobHandle;
+import org.drools.core.time.SelfRemovalJobContext;
 import org.drools.core.time.TimerService;
 import org.drools.persistence.api.OrderedTransactionSynchronization;
 import org.drools.persistence.api.TransactionManager;
@@ -35,8 +40,9 @@ import org.jbpm.persistence.timer.GlobalJpaTimerJobInstance;
 import org.jbpm.process.core.timer.GlobalSchedulerService;
 import org.jbpm.process.core.timer.TimerServiceRegistry;
 import org.jbpm.process.core.timer.impl.GlobalTimerService;
-import org.jbpm.process.core.timer.impl.TimerServiceListener;
 import org.jbpm.process.core.timer.impl.GlobalTimerService.GlobalJobHandle;
+import org.jbpm.process.core.timer.impl.TimerServiceListener;
+import org.jbpm.process.instance.timer.TimerManager.ProcessJobContext;
 import org.jbpm.runtime.manager.api.SchedulerProvider;
 import org.jbpm.runtime.manager.impl.error.DefaultExecutionErrorStorage;
 import org.jbpm.runtime.manager.impl.error.ExecutionErrorManagerImpl;
@@ -51,7 +57,6 @@ import org.jbpm.runtime.manager.spi.RuntimeManagerLock;
 import org.jbpm.runtime.manager.spi.RuntimeManagerLockStrategy;
 import org.jbpm.services.task.events.WorkflowBridgeTaskLifeCycleEventListener;
 import org.jbpm.services.task.impl.TaskContentRegistry;
-import org.jbpm.services.task.impl.TaskDeadlinesServiceImpl;
 import org.jbpm.services.task.impl.command.CommandBasedTaskService;
 import org.jbpm.services.task.wih.ExternalTaskEventListener;
 import org.kie.api.event.process.ProcessEventListener;
@@ -78,7 +83,6 @@ import org.kie.internal.runtime.manager.InternalRuntimeManager;
 import org.kie.internal.runtime.manager.RuntimeManagerRegistry;
 import org.kie.internal.runtime.manager.SecurityManager;
 import org.kie.internal.runtime.manager.SessionFactory;
-import org.kie.internal.runtime.manager.SessionNotFoundException;
 import org.kie.internal.runtime.manager.TaskServiceFactory;
 import org.kie.internal.runtime.manager.context.ProcessInstanceIdContext;
 import org.kie.internal.runtime.manager.deploy.DeploymentDescriptorManager;
@@ -217,11 +221,11 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
 
                 GlobalJobHandle globalJobHandle = (GlobalJobHandle) jobHandle;
 
-
                 try {
                     if(!em.isJoinedToTransaction()) {
                         return;
                     }
+
                     List<TimerMappingInfo> tmi = em.createQuery("SELECT o FROM TimerMappingInfo o WHERE o.kieSessionId = :kieSessionId AND o.uuid = :uuid", TimerMappingInfo.class)
                         .setParameter("kieSessionId", globalJobHandle.getSessionId())
                         .setParameter("uuid", globalJobHandle.getUuid())
@@ -231,9 +235,27 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
                         return;
                     }
                     GlobalJpaTimerJobInstance dtji = (GlobalJpaTimerJobInstance) globalJobHandle.getTimerJobInstance();
-                    TimerMappingInfo info = new TimerMappingInfo(globalJobHandle.getId(), dtji.getExternalTimerId(), globalJobHandle.getSessionId(), globalJobHandle.getUuid());
+                    TimerMappingInfo info = new TimerMappingInfo(globalJobHandle.getTimerId(), dtji.getExternalTimerId(), globalJobHandle.getSessionId(), globalJobHandle.getUuid());
+                    JobContext jobContext = globalJobHandle.getTimerJobInstance().getJobContext();
+                    if (jobContext instanceof SelfRemovalJobContext) {
+                        jobContext = ((SelfRemovalJobContext) jobContext).getJobContext();
+                    }
+                    if (jobContext instanceof ProcessJobContext) {
+                        info.setProcessInstanceId(((ProcessJobContext) jobContext).getProcessInstanceId());
+                    }
+                    if(dtji.getTimerInfo() != null) {
+                        try {
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                            ObjectOutputStream os = new ObjectOutputStream(baos);
+                            os.writeObject(dtji.getTimerInfo());
+                            info.setInfo(baos.toByteArray());
+                        } catch (IOException e) {
+                            logger.debug("It was not possible to serialize TimerHandler for {}", info);
+                        }
+                    }
                     em.persist(info);
-                    logger.debug("Created Timer Mapping Info for {}", info);
+                    em.flush();
+                    logger.debug("Created Timer Mapping Info for {} and flushed to DB", info);
                 } finally {
                     em.close();
                 }
@@ -266,6 +288,10 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
             }
             
         });
+    }
+
+    public EntityManager getEntityManager() {
+        return getEntityManager(this);
     }
 
     private EntityManager getEntityManager(RuntimeManager manager) {
@@ -330,7 +356,7 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
     
     protected void registerDisposeCallback(RuntimeEngine runtime, TransactionSynchronization sync, Environment environment) {
         // register it if there is an active transaction as we assume then to be running in a managed environment e.g CMT       
-        TransactionManager tm = getTransactionManager(environment);
+        TransactionManager tm = getTransactionManagerInternal(environment);
         if (tm.getStatus() != TransactionManager.STATUS_NO_TRANSACTION
                 && tm.getStatus() != TransactionManager.STATUS_ROLLEDBACK
                 && tm.getStatus() != TransactionManager.STATUS_COMMITTED) {
@@ -339,30 +365,44 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
     }
     
     protected boolean canDispose(RuntimeEngine runtime) {
-        // avoid duplicated dispose
-        if (((RuntimeEngineImpl)runtime).isDisposed()) {
-            return false;
-        }
-        // if this method was called as part of afterCompletion allow to dispose
-        if (((RuntimeEngineImpl)runtime).isAfterCompletion()) {
-            return true;
-        }
+        
+        if (runtime instanceof RuntimeEngineImpl) {
+            RuntimeEngineImpl impl = (RuntimeEngineImpl)runtime;
+        
+            // avoid duplicated dispose
+            if (impl.isDisposed()) {
+                return false;
+            }
 
+            // if the runtime is invalid for whatever reason we need to remove it anyway
+            //  to avoid deadlocks
+            // or if this method was called as part of afterCompletion allow to dispose
+             if (impl.isInvalid() || impl.isAfterCompletion()) {
+                 return true;
+             }
+        }
         try {
             // check tx status to disallow dispose when within active transaction       
-            TransactionManager tm = getTransactionManager(((InternalRuntimeEngine) runtime).internalGetKieSession().getEnvironment());
+            TransactionManager tm = getTransactionManagerInternal(getEnvironment(runtime));
             if (tm.getStatus() != TransactionManager.STATUS_NO_TRANSACTION
                     && tm.getStatus() != TransactionManager.STATUS_ROLLEDBACK
                     && tm.getStatus() != TransactionManager.STATUS_COMMITTED) {
                 return false;
             }
-        } catch (SessionNotFoundException e) {
-            // ignore it as it might be thrown for per process instance
-        }
-        
+        } catch (Exception e) {
+            logger.warn("Exception dealing with transaction", e);
+        }        
         return true;
     }
-    
+   
+
+    protected Environment getEnvironment(RuntimeEngine runtimeEngine) {
+        if (runtimeEngine instanceof RuntimeEngineImpl && ((RuntimeEngineImpl) runtimeEngine).isInitialized()) {
+            return ((InternalRuntimeEngine) runtimeEngine).internalGetKieSession().getEnvironment();
+        }
+        return this.environment.getEnvironment();
+    }
+
     protected void attachManager(RuntimeEngine runtime) {
         ((InternalRuntimeEngine) runtime).internalGetKieSession().getEnvironment().set(EnvironmentName.RUNTIME_MANAGER, this);
         ((InternalRuntimeEngine) runtime).internalGetKieSession().getEnvironment().set(EnvironmentName.DEPLOYMENT_ID, this.getIdentifier());
@@ -468,7 +508,7 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
     	if (((RuntimeEngineImpl) runtime).isAfterCompletion()) {
     		return false;
     	}
-        TransactionManager tm = getTransactionManager(runtime.getKieSession().getEnvironment());
+        TransactionManager tm = getTransactionManager(getEnvironment(runtime));
         if (tm.getStatus() == TransactionManager.STATUS_NO_TRANSACTION ||
                 tm.getStatus() == TransactionManager.STATUS_ACTIVE) {
             return true;
@@ -598,6 +638,7 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
     }
 
     protected void releaseAndCleanLock(RuntimeEngine runtime) {
+        logger.debug("About to release lock {}", runtime);
         if (((RuntimeEngineImpl)runtime).getContext() instanceof ProcessInstanceIdContext) {
             Long piId = ((ProcessInstanceIdContext) ((RuntimeEngineImpl)runtime).getContext()).getContextId();
             if (piId != null) {
@@ -621,6 +662,7 @@ public abstract class AbstractRuntimeManager implements InternalRuntimeManager {
             watcher.unwatch(id);
         }
         runtimeManagerLockStrategy.unlock(id, runtime);
+        logger.debug("Unlocked {} on runtime {}", id, runtime);
     }
 
     protected boolean isActive() {

@@ -15,8 +15,9 @@
  */
 package org.jbpm.services.task.identity;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.security.Principal;
-import java.security.acl.Group;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -53,7 +54,11 @@ public class JAASUserGroupCallbackImpl extends AbstractUserGroupInfo implements 
 	private static final Logger logger = LoggerFactory.getLogger(JAASUserGroupCallbackImpl.class);
 	
 	protected static final String DEFAULT_PROPERTIES_NAME = "classpath:/jbpm.usergroup.callback.properties";
-	
+
+	// java.security.acl.Group was removed in Java 14. Looking it up by name keeps this class working on Java 21,
+	// while a JDK that still ships the interface reads roles from Group principals exactly as before.
+	private static final Method ACL_GROUP_MEMBERS = findAclGroupMembers();
+
 	private ServiceLoader<UserGroupAdapter> ugAdapterServiceLoader = ServiceLoader.load(UserGroupAdapter.class);
 
 	private static final ThreadLocal<UserGroupAdapter> externalUserGroupAdapterLocal = new ThreadLocal<UserGroupAdapter>();
@@ -113,15 +118,15 @@ public class JAASUserGroupCallbackImpl extends AbstractUserGroupInfo implements 
         try {
             Subject subject = getSubjectFromContainer();
     
-            if (subject != null) {
+            if (subject != null && subjectContainsUser(subject, userId)) {
                 Set<Principal> principals = subject.getPrincipals();
     
                 if (principals != null) {
 				    logger.debug("Adding roles from JAAS subject");
                     roles = new ArrayList<String>();
                     for (Principal principal : principals) {
-                        if (principal instanceof Group  && rolePrincipleName.equalsIgnoreCase(principal.getName())) {
-                            Enumeration<? extends Principal> groups = ((Group) principal).members();
+                        if (isAclGroup(principal)  && rolePrincipleName.equalsIgnoreCase(principal.getName())) {
+                            Enumeration<? extends Principal> groups = aclGroupMembers(principal);
                             
                             while (groups.hasMoreElements()) {
                                 Principal groupPrincipal = (Principal) groups.nextElement();
@@ -157,6 +162,10 @@ public class JAASUserGroupCallbackImpl extends AbstractUserGroupInfo implements 
         return roles;
 	}
 
+    private boolean subjectContainsUser(Subject subject, String userId) {
+        return subject.getPrincipals().stream().map(Principal::getName).anyMatch(userId::equals);
+    }
+
 	protected Subject getSubjectFromContainer() {
          try {
              return (Subject) PolicyContext.getContext( "javax.security.auth.Subject.container" );
@@ -164,5 +173,34 @@ public class JAASUserGroupCallbackImpl extends AbstractUserGroupInfo implements 
              return null;
          }
      }
+
+	private static Method findAclGroupMembers() {
+		try {
+			return Class.forName("java.security.acl.Group").getMethod("members");
+		} catch (ClassNotFoundException | NoSuchMethodException e) {
+			return null;
+		}
+	}
+
+	private static boolean isAclGroup(Principal principal) {
+		return ACL_GROUP_MEMBERS != null && ACL_GROUP_MEMBERS.getDeclaringClass().isInstance(principal);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Enumeration<? extends Principal> aclGroupMembers(Principal group) throws Exception {
+		try {
+			return (Enumeration<? extends Principal>) ACL_GROUP_MEMBERS.invoke(group);
+		} catch (InvocationTargetException e) {
+			// rethrow what members() threw, as the direct call did
+			Throwable cause = e.getCause();
+			if (cause instanceof Exception) {
+				throw (Exception) cause;
+			}
+			if (cause instanceof Error) {
+				throw (Error) cause;
+			}
+			throw e;
+		}
+	}
 
 }

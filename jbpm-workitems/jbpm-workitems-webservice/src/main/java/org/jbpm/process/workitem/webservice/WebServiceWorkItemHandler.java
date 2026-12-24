@@ -25,6 +25,7 @@ import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -94,7 +95,9 @@ import org.slf4j.LoggerFactory;
                 @WidParameter(name = "Endpoint"),
                 @WidParameter(name = "Parameter"),
                 @WidParameter(name = "Mode"),
-                @WidParameter(name = "Wrapped")
+                @WidParameter(name = "Wrapped"),
+                @WidParameter(name = "Username"),
+                @WidParameter(name = "Password")
         },
         results = {
                 @WidResult(name = "Result", runtimeType = "java.lang.Object")
@@ -369,7 +372,13 @@ public class WebServiceWorkItemHandler extends AbstractLogOrThrowWorkItemHandler
             }
 
             // apply authorization if needed
-            applyAuthorization(username, password, client);
+            String u = (String) workItem.getParameter("Username");
+            String p = (String) workItem.getParameter("Password");
+            if (u == null || p == null) {
+                u = this.username;
+                p = this.password;
+            }
+            applyAuthorization(u, p, client);
 
             //Remove interceptors if using wrapped mode
             if (wrapped) {
@@ -520,6 +529,7 @@ public class WebServiceWorkItemHandler extends AbstractLogOrThrowWorkItemHandler
         setClientTimeout(workItem, client);
         setEscapeHandler(workItem, client);
         addHeaders(workItem, client);
+        addRawWriterInterceptor(workItem, client);
         return client;
     }
 
@@ -588,6 +598,14 @@ public class WebServiceWorkItemHandler extends AbstractLogOrThrowWorkItemHandler
             logger.warn("Error instantiating escape handler, characters will be escaped", e);
         }
         return null;
+    }
+    
+    private void addRawWriterInterceptor(WorkItem workItem, Client client) {
+        String rawElements = (String) workItem.getParameter("RawElements");
+        if (rawElements != null) {
+            logger.debug("Adding Raw Interceptor for elements {}", rawElements);
+            client.getOutInterceptors().add(new RawWriterInterceptor(Arrays.asList(rawElements.split(","))));
+        }
     }
 
     private static final class LoggingEscapeHandlerInvocationHandler implements InvocationHandler {
