@@ -511,7 +511,7 @@ public class UserTaskServiceEJBIntegrationTest extends AbstractTestSupport {
     	Map<String, Object> values = new HashMap<String, Object>();
     	values.put("Content", "testing save");
     	values.put("Author", "john");
-    	Long contentId = userTaskService.saveContent(taskId, values);
+    	Long contentId = userTaskService.saveContentFromUser(taskId, "salaboy", values);
     	assertNotNull(contentId);
     	
     	// let's now validate it

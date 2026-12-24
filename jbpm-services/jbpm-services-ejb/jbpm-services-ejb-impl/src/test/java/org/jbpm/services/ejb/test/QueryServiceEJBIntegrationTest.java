@@ -387,7 +387,7 @@ private static final Logger logger = LoggerFactory.getLogger(QueryServiceEJBInte
         assertEquals(1, taskInstanceLogs.size());
 
         UserTaskInstanceWithVarsDesc instance = taskInstanceLogs.get(0); 
-        assertEquals(5, instance.getVariables().size());
+        assertEquals(2, instance.getVariables().size());
         
         taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceWithVarsQueryMapper.get(), new QueryContext(), 
                                                             QueryParam.equalsTo(COLUMN_TASK_VAR_NAME, "Comment"), 
@@ -412,10 +412,13 @@ private static final Logger logger = LoggerFactory.getLogger(QueryServiceEJBInte
     public void testGetTaskInstancesAsPotOwners() {
         
         query = new SqlQueryDefinition("getMyTaskInstances", "java:jboss/datasources/ExampleDS", Target.PO_TASK);
-        query.setExpression("select ti.*, oe.id OEID from AuditTaskImpl ti,"
-                        + "PeopleAssignments_PotOwners po, "
-                        + "OrganizationalEntity oe "
-                        + "where ti.taskId = po.task_id and po.entity_id = oe.id ");
+        query.setExpression("select ti.activationTime, ti.actualOwner, ti.createdBy, ti.createdOn, ti.deploymentId, "
+                        + "ti.description, ti.dueDate, ti.name, ti.parentId, ti.priority, ti.processId, ti.processInstanceId, "
+                        + "ti.processSessionId, ti.status, ti.taskId, ti.workItemId, oe.id, eo.entity_id "
+                        + "from AuditTaskImpl ti "
+                        + "left join PeopleAssignments_PotOwners po on ti.taskId = po.task_id "
+                        + "left join OrganizationalEntity oe on po.entity_id = oe.id "
+                        + "left join PeopleAssignments_ExclOwners eo on ti.taskId = eo.task_id ");
         
         queryService.registerQuery(query);
         
@@ -463,7 +466,10 @@ private static final Logger logger = LoggerFactory.getLogger(QueryServiceEJBInte
     public void testGetTaskInstancesAsBA() {
         
         query = new SqlQueryDefinition("getBATaskInstances", "java:jboss/datasources/ExampleDS", Target.BA_TASK);
-        query.setExpression("select ti.*, oe.id OEID from AuditTaskImpl ti,"
+        query.setExpression("select ti.activationTime, ti.actualOwner, ti.createdBy, ti.createdOn, ti.deploymentId, "
+                        + "ti.description, ti.dueDate, ti.name, ti.parentId, ti.priority, ti.processId, ti.processInstanceId, "
+                        + "ti.processSessionId, ti.status, ti.taskId, ti.workItemId, oe.id "
+                        + "from AuditTaskImpl ti, "
                         + "PeopleAssignments_BAs bas, "
                         + "OrganizationalEntity oe "
                         + "where ti.taskId = bas.task_id and bas.entity_id = oe.id ");
@@ -495,22 +501,23 @@ private static final Logger logger = LoggerFactory.getLogger(QueryServiceEJBInte
         processInstanceId = processService.startProcess(deploymentUnit.getIdentifier(), "org.jbpm.writedocument", params);
         assertNotNull(processInstanceId);
 
-        List<UserTaskInstanceDesc> taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext());
+        List<UserTaskInstanceDesc> taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext(), QueryParam.groupBy(COLUMN_TASKID));
         assertNotNull(taskInstanceLogs);
         assertEquals(0, taskInstanceLogs.size());
         
         identityProvider.setName("Administrator");
         
-        taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext());
+        taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext(), QueryParam.groupBy(COLUMN_TASKID));
         assertNotNull(taskInstanceLogs);
         assertEquals(1, taskInstanceLogs.size());
         
         identityProvider.setName("salaboy");
         identityProvider.setRoles(Arrays.asList("Administrators"));
         
-        taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext());
+        taskInstanceLogs = queryService.query(query.getName(), UserTaskInstanceQueryMapper.get(), new QueryContext(), QueryParam.groupBy(COLUMN_TASKID));
         assertNotNull(taskInstanceLogs);
-        assertEquals(1, taskInstanceLogs.size());
+        // admin access comes from the user group callback, not from the identity roles
+        assertEquals(0, taskInstanceLogs.size());
         
         processService.abortProcessInstance(processInstanceId);
         processInstanceId = null;

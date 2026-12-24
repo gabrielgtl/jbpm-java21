@@ -63,6 +63,8 @@
       <property name="hibernate.dialect" value="${maven.hibernate.dialect}" />
       <property name="hibernate.default_schema" value="${maven.jdbc.schema}"/>
 
+      <!-- WildFly turns on strict JPQL, but the engine queries use HQL. -->
+      <property name="hibernate.jpa.compliance.query" value="false" />
       <property name="hibernate.max_fetch_depth" value="3" />
       <property name="hibernate.hbm2ddl.auto" value="create" />
       <property name="hibernate.show_sql" value="false" />

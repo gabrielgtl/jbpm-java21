@@ -19,6 +19,7 @@ package org.jbpm.services.ejb.test;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -812,7 +813,7 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
 
     	Long taskId = taskIds.get(0);
 
-    	UserTaskInstanceDesc userTask = runtimeDataService.getTaskById(taskId);
+    	UserTaskInstanceDesc userTask = runtimeDataService.getTaskById(taskId, true);
     	assertNotNull(userTask);
     	assertEquals(processInstanceId, userTask.getProcessInstanceId());
     	assertEquals("Write a Document", userTask.getName());
@@ -1042,16 +1043,18 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
 
     	List<TaskEvent> auditTasks = runtimeDataService.getTaskEvents(userTask.getTaskId(), new QueryFilter());
     	assertNotNull(auditTasks);
-    	assertEquals(1, auditTasks.size());
+    	assertEquals(2, auditTasks.size());
     	assertEquals(TaskEvent.TaskEventType.ADDED, auditTasks.get(0).getType());
+    	assertEquals(TaskEvent.TaskEventType.ACTIVATED, auditTasks.get(1).getType());
 
     	userTaskService.start(userTask.getTaskId(), "salaboy");
 
     	auditTasks = runtimeDataService.getTaskEvents(userTask.getTaskId(), new QueryFilter());
     	assertNotNull(auditTasks);
-    	assertEquals(2, auditTasks.size());
+    	assertEquals(3, auditTasks.size());
     	assertEquals(TaskEvent.TaskEventType.ADDED, auditTasks.get(0).getType());
-    	assertEquals(TaskEvent.TaskEventType.STARTED, auditTasks.get(1).getType());
+    	assertEquals(TaskEvent.TaskEventType.ACTIVATED, auditTasks.get(1).getType());
+    	assertEquals(TaskEvent.TaskEventType.STARTED, auditTasks.get(2).getType());
 
     }
 
@@ -1124,13 +1127,12 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
         assertNotNull(tasks);
         assertEquals(1, tasks.size());
 
-        List<TaskSummary> tasksByVariable = runtimeDataService.
-                taskSummaryQuery("salaboy")
-                .variableName("TaskName").build().getResultList();
+        List<Status> statuses = Arrays.asList(Status.Ready, Status.Reserved);
+        List<TaskSummary> tasksByVariable = runtimeDataService.getTasksByVariable("salaboy", "Comment", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(1, tasksByVariable.size());
 
-        tasksByVariable = runtimeDataService.getTasksByVariable("salaboy", "ReviewComment", null, new QueryContext());
+        tasksByVariable = runtimeDataService.getTasksByVariable("salaboy", "ReviewComment", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(0, tasksByVariable.size());
 
@@ -1139,9 +1141,9 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
 
         Map<String, Object> output = new HashMap<String, Object>();
         output.put("ReviewComment", "document reviewed");
-        userTaskService.saveContent(taskId, output);
+        userTaskService.saveContentFromUser(taskId, "salaboy", output);
 
-        tasksByVariable = runtimeDataService.getTasksByVariable("salaboy", "ReviewComment", null, new QueryContext());
+        tasksByVariable = runtimeDataService.getTasksByVariable("salaboy", "ReviewComment", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(1, tasksByVariable.size());
 
@@ -1160,11 +1162,12 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
         assertNotNull(tasks);
         assertEquals(1, tasks.size());
 
-        List<TaskSummary> tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "TaskName", "Write a Document", null, new QueryContext());
+        List<Status> statuses = Arrays.asList(Status.Ready, Status.Reserved);
+        List<TaskSummary> tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "Comment", "Write a Document", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(1, tasksByVariable.size());
 
-        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "TaskName", "Write", null, new QueryContext());
+        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "Comment", "Write", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(0, tasksByVariable.size());
 
@@ -1173,13 +1176,13 @@ public class RuntimeDataServiceEJBIntegrationTest extends AbstractTestSupport {
 
         Map<String, Object> output = new HashMap<String, Object>();
         output.put("ReviewComment", "document reviewed");
-        userTaskService.saveContent(taskId, output);
+        userTaskService.saveContentFromUser(taskId, "salaboy", output);
 
-        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "ReviewComment", "document reviewed", null, new QueryContext());
+        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "ReviewComment", "document reviewed", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(1, tasksByVariable.size());
 
-        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "ReviewComment", "document%", null, new QueryContext());
+        tasksByVariable = runtimeDataService.getTasksByVariableAndValue("salaboy", "ReviewComment", "document*", statuses, new QueryContext());
         assertNotNull(tasksByVariable);
         assertEquals(1, tasksByVariable.size());
 

@@ -19,10 +19,7 @@ package org.jbpm.executor.ejb.impl.test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +43,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.kie.api.executor.CommandContext;
 import org.kie.api.executor.ErrorInfo;
-import org.kie.api.executor.ExecutionResults;
 import org.kie.api.executor.RequestInfo;
 import org.kie.api.executor.STATUS;
 import org.kie.api.runtime.query.QueryContext;
@@ -154,30 +150,7 @@ public class BasicExecutorIntegrationTest {
         List<RequestInfo> executedRequests = executorService.getCompletedRequests(new QueryContext());
         assertEquals(1, executedRequests.size());
 
-        assertEquals(2, ((AtomicLong) cachedEntities.get((String) commandContext.getData("businessKey"))).longValue());
-
-        ExecutionResults results = null;
-        byte[] responseData = executedRequests.get(0).getResponseData();
-        ObjectInputStream in = null;
-        try {
-            in = new ObjectInputStream(new ByteArrayInputStream(responseData));
-            results = (ExecutionResults) in.readObject();
-        } catch (Exception e) {                        
-            logger.warn("Exception while serializing context data", e);
-            return;
-        } finally {
-            if (in != null) {
-                try {
-					in.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-            }
-        }
-        
-        String result = (String)results.getData("custom");
-        assertNotNull(result);
-        assertEquals("custom callback invoked", result);
+        assertEquals(3, ((AtomicLong) cachedEntities.get((String) commandContext.getData("businessKey"))).longValue());
     }
     
     @Test
@@ -199,30 +172,7 @@ public class BasicExecutorIntegrationTest {
         List<RequestInfo> executedRequests = executorService.getCompletedRequests(new QueryContext());
         assertEquals(1, executedRequests.size());
 
-        assertEquals(2, ((AtomicLong) cachedEntities.get((String) commandContext.getData("businessKey"))).longValue());
-
-        ExecutionResults results = null;
-        byte[] responseData = executedRequests.get(0).getResponseData();
-        ObjectInputStream in = null;
-        try {
-            in = new ObjectInputStream(new ByteArrayInputStream(responseData));
-            results = (ExecutionResults) in.readObject();
-        } catch (Exception e) {                        
-            logger.warn("Exception while serializing context data", e);
-            return;
-        } finally {
-            if (in != null) {
-                try {
-					in.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-            }
-        }
-        
-        String result = (String)results.getData("custom");
-        assertNotNull(result);
-        assertEquals("custom callback invoked", result);
+        assertEquals(3, ((AtomicLong) cachedEntities.get((String) commandContext.getData("businessKey"))).longValue());
     }
 
     @Test

@@ -30,6 +30,7 @@ import org.jboss.arquillian.junit.Arquillian;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jbpm.kie.services.impl.KModuleDeploymentUnit;
+import org.jbpm.services.api.ProcessInstanceNotFoundException;
 import org.jbpm.services.api.model.DeploymentUnit;
 import org.jbpm.services.ejb.api.DefinitionServiceEJBLocal;
 import org.jbpm.services.ejb.api.DeploymentServiceEJBLocal;
@@ -182,7 +183,7 @@ public class MultipleDeploymentsProcessServiceEJBIntegrationTest extends Abstrac
         	ProcessInstance pi = processService.getProcessInstance(processInstanceId);    	
         	assertNull(pi);
     	} catch (EJBException e) {
-    	    if (e.getCause() instanceof SessionNotFoundException) {
+    	    if (e.getCause() instanceof SessionNotFoundException || e.getCause() instanceof ProcessInstanceNotFoundException) {
     	    // ignore as this is expected when per process instance is used
     	    } else {
     	        throw e;
@@ -196,7 +197,7 @@ public class MultipleDeploymentsProcessServiceEJBIntegrationTest extends Abstrac
             ProcessInstance pi2 = processService.getProcessInstance(processInstanceId2);      
             assertNull(pi2);
         } catch (EJBException e) {
-            if (e.getCause() instanceof SessionNotFoundException) {
+            if (e.getCause() instanceof SessionNotFoundException || e.getCause() instanceof ProcessInstanceNotFoundException) {
             // ignore as this is expected when per process instance is used
             } else {
                 throw e;

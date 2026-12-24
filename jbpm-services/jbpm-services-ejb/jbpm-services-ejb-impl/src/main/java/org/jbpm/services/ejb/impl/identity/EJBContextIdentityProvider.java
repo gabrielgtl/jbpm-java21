@@ -16,6 +16,7 @@
 
 package org.jbpm.services.ejb.impl.identity;
 
+import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,6 +27,8 @@ import org.kie.internal.identity.IdentityProvider;
 
 public class EJBContextIdentityProvider implements IdentityProvider {
 
+	private static final String UNKNOWN_USER = "unknown";
+
 	private EJBContext context;
 	
 	public EJBContextIdentityProvider(EJBContext context) {
@@ -34,7 +37,13 @@ public class EJBContextIdentityProvider implements IdentityProvider {
 	
 	@Override
 	public String getName() {
-		return context.getCallerPrincipal().getName();
+		try {
+			Principal caller = context.getCallerPrincipal();
+			return caller == null ? UNKNOWN_USER : caller.getName();
+		} catch (IllegalStateException | NullPointerException e) {
+			// The engine is being used outside an EJB call. WildFly fails with a NullPointerException there.
+			return UNKNOWN_USER;
+		}
 	}
 
 	@Override

@@ -36,6 +36,7 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 
 import org.drools.core.util.StringUtils;
+import org.hibernate.engine.spi.SessionImplementor;
 import org.jbpm.persistence.api.integration.EventManagerProvider;
 import org.jbpm.persistence.api.integration.model.TaskInstanceView;
 import org.jbpm.query.jpa.data.QueryWhere;
@@ -171,6 +172,7 @@ public class JPATaskPersistenceContext implements TaskPersistenceContext {
 		check();
 		try {
 			this.em.persist( group );
+	        insertOrgEntity();
 	        if( this.pessimisticLocking ) {
 	        	this.em.flush();
 	            return this.em.find(GroupImpl.class, group.getId(), LockModeType.PESSIMISTIC_WRITE );
@@ -209,6 +211,7 @@ public class JPATaskPersistenceContext implements TaskPersistenceContext {
 		check();
 		try {
 			this.em.persist( user );
+	        insertOrgEntity();
 	        if( this.pessimisticLocking ) {
 	        	this.em.flush();
 	            return this.em.find(UserImpl.class, user.getId(), LockModeType.PESSIMISTIC_WRITE );
@@ -247,6 +250,7 @@ public class JPATaskPersistenceContext implements TaskPersistenceContext {
         check();
         try {
             this.em.persist(email);
+            insertOrgEntity();
             if (this.pessimisticLocking) {
                 this.em.flush();
                 return this.em.find(EmailImpl.class, email.getId(), LockModeType.PESSIMISTIC_WRITE);
@@ -286,6 +290,7 @@ public class JPATaskPersistenceContext implements TaskPersistenceContext {
         if (!StringUtils.isEmpty(orgEntity.getId())) {
         	try {
 	        	this.em.persist( orgEntity );
+	            insertOrgEntity();
 	            if( this.pessimisticLocking ) {
 	            	this.em.flush();
 	                return this.em.find(OrganizationalEntityImpl.class, orgEntity.getId(), LockModeType.PESSIMISTIC_WRITE );
@@ -729,6 +734,17 @@ public class JPATaskPersistenceContext implements TaskPersistenceContext {
 	public void close() {
 		check();
 		this.em.close();
+	}
+
+	/**
+	 * Tasks refer to users and groups through other instances with the same id. Hibernate 6 looks those ids up in
+	 * the database on flush, so the row must be there first. Identity columns force the queued inserts, sequences do
+	 * not. A full flush would fail when a loaded task already refers to another user that is still to be persisted.
+	 */
+	private void insertOrgEntity() {
+		if (this.em.isJoinedToTransaction()) {
+			this.em.unwrap(SessionImplementor.class).getActionQueue().executeInserts();
+		}
 	}
 
 	protected void check() {

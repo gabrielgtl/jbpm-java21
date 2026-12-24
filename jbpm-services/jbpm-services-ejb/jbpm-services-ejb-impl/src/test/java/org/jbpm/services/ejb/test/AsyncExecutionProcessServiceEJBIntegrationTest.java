@@ -64,6 +64,8 @@ public class AsyncExecutionProcessServiceEJBIntegrationTest extends AbstractTest
 		}
 		WebArchive war = ShrinkWrap.createFromZipFile(WebArchive.class, archive);
 		war.addPackage("org.jbpm.services.ejb.test"); // test cases
+		war.addClass("org.jbpm.test.listener.process.DefaultCountDownProcessEventListener");
+		war.addClass("org.jbpm.test.listener.process.NodeCountDownProcessEventListener");
 		war.addClass("org.jbpm.test.listener.process.NodeLeftCountDownProcessEventListener");
 		// deploy test kjar
 		deployKjar();

@@ -16,6 +16,8 @@
 
 package org.jbpm.executor.ejb.impl.test;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 import org.kie.api.executor.CommandCallback;
 import org.kie.api.executor.CommandContext;
 import org.kie.api.executor.ExecutionResults;
@@ -26,7 +28,8 @@ public class CustomCallback implements CommandCallback {
     
 	@Override
 	public void onCommandDone(CommandContext ctx, ExecutionResults results) {
-		results.setData("custom", "custom callback invoked");
+		String businessKey = (String) ctx.getData("businessKey");
+		((AtomicLong) BasicExecutorIntegrationTest.cachedEntities.get(businessKey)).incrementAndGet();
 	}
 
 	@Override

@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import jakarta.ejb.EJB;
+import jakarta.ejb.EJBException;
 
 import org.drools.compiler.kie.builder.impl.InternalKieModule;
 import org.jboss.arquillian.container.test.api.Deployment;
@@ -31,6 +32,7 @@ import org.jboss.arquillian.junit.Arquillian;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jbpm.kie.services.impl.KModuleDeploymentUnit;
+import org.jbpm.services.api.DeploymentNotFoundException;
 import org.jbpm.services.api.model.DeploymentUnit;
 import org.jbpm.services.api.model.ProcessDefinition;
 import org.jbpm.services.api.model.UserTaskDefinition;
@@ -251,8 +253,13 @@ public class DefinitionServiceEJBIntegrationTest extends AbstractTestSupport {
         
         // now let's undeploy the unit
         deploymentService.undeploy(deploymentUnit);
+        units.remove(deploymentUnit);
         
-        procDef = bpmn2Service.getProcessDefinition(deploymentUnit.getIdentifier(), processId);
-        assertNull(procDef);
+        try {
+            bpmn2Service.getProcessDefinition(deploymentUnit.getIdentifier(), processId);
+            fail("DeploymentNotFoundException was not thrown");
+        } catch (EJBException e) {
+            assertTrue(e.getCause() instanceof DeploymentNotFoundException);
+        }
     }
 }

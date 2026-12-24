@@ -186,6 +186,7 @@ public class DeploymentServiceEJBWithSyncIntegrationTest extends AbstractTestSup
 		deployed = deploymentService.getDeployedUnits();
     	assertNotNull(deployed);
     	assertEquals(0, deployed.size());
+    	units.remove(unit);
     }
     
     @Test

@@ -65,6 +65,7 @@ public class GlobalQuartzRAMTimerServiceTest extends GlobalTimerServiceBaseTest 
         } catch (Exception e) {
             
         }   
+        System.clearProperty("org.quartz.properties");
         cleanup();
         tearDownOnce();
     }

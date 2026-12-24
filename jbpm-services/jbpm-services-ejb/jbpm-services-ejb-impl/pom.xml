@@ -178,7 +178,7 @@
     </dependency>
     <dependency>
       <groupId>org.jboss.arquillian.protocol</groupId>
-      <artifactId>arquillian-protocol-servlet</artifactId>
+      <artifactId>arquillian-protocol-servlet-jakarta</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
@@ -194,6 +194,18 @@
         <filtering>true</filtering>
       </testResource>
     </testResources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <excludes combine.children="append">
+            <!-- Needs the test WAR, so it runs with the integration tests. -->
+            <exclude>**/RuntimeDataServiceImplSecurityTest.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
   </build>
 
   <profiles>
@@ -220,11 +232,48 @@
               </execution>
             </executions>
             <configuration>
-              <finalName>executor-war</finalName>
+              <finalName>sample-war</finalName>
               <descriptors>
                 <descriptor>src/main/assembly/assembly-ejb-war.xml</descriptor>
               </descriptors>
             </configuration>
+          </plugin>
+          <!-- The deployment synchronizer can redeploy a unit right after a test removes it, so only its own test uses it. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>default</id>
+                <configuration>
+                  <includes>
+                    <include>**/*IntegrationTest.java</include>
+                    <include>**/RuntimeDataServiceImplSecurityTest.java</include>
+                  </includes>
+                  <excludes>
+                    <exclude>**/DeploymentServiceEJBWithSyncIntegrationTest.java</exclude>
+                  </excludes>
+                  <systemPropertyVariables>
+                    <jbpm.test.deploy.sync>false</jbpm.test.deploy.sync>
+                  </systemPropertyVariables>
+                </configuration>
+              </execution>
+              <execution>
+                <id>deploy-sync</id>
+                <goals>
+                  <goal>integration-test</goal>
+                  <goal>verify</goal>
+                </goals>
+                <configuration>
+                  <includes>
+                    <include>**/DeploymentServiceEJBWithSyncIntegrationTest.java</include>
+                  </includes>
+                  <systemPropertyVariables>
+                    <jbpm.test.deploy.sync>true</jbpm.test.deploy.sync>
+                  </systemPropertyVariables>
+                </configuration>
+              </execution>
+            </executions>
           </plugin>
         </plugins>
       </build>

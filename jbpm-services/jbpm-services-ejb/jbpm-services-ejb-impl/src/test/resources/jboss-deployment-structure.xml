@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jboss-deployment-structure xmlns="urn:jboss:deployment-structure:1.2">
+  <deployment>
+    <dependencies>
+      <!-- MVEL links its call sites through this JDK module. -->
+      <module name="jdk.dynalink"/>
+    </dependencies>
+  </deployment>
+</jboss-deployment-structure>

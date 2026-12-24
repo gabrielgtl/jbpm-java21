@@ -68,6 +68,7 @@
         <jacoco.agent.line/>
         <!-- First Arquillian line with stable Jakarta test enrichers. -->
         <version.org.jboss.arquillian>1.7.2.Final</version.org.jboss.arquillian>
+        <version.org.wildfly.arquillian>5.0.1.Final</version.org.wildfly.arquillian>
     </properties>
 
     <repositories>
