@@ -1,6 +1,6 @@
 # jBPM 7.74.1 con Jakarta y Spring Boot 3
 
-Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada en `4f2bbe215` y actualizada con `migration/java21-7.74.1` hasta `d77eaab25`. La versión del fork es `7.74.1.Final-java21-jakarta`. El objetivo es ejecutar el motor embebido en Java 21 y conservar los datos del jBPM original.
+Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada en `4f2bbe215` y actualizada con `migration/java21-7.74.1` hasta `1972be6df`. La versión del fork es `7.74.1.Final-java21-jakarta`. El objetivo es ejecutar el motor embebido en Java 21 y conservar los datos del jBPM original.
 
 ## Estado al cierre
 
@@ -8,18 +8,18 @@ Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada 
 | --- | --- |
 | Compilación | Los 72 proyectos del reactor compilan e instalan en una sola pasada |
 | Instalación desde cero | Correcta con un clon y un repositorio Maven vacíos, siguiendo Cómo retomar hasta el laboratorio |
-| Regresión completa en H2 | 4.409 pruebas en 35 módulos, 124 omitidas y un error intermitente que no se repitió |
+| Regresión completa en H2 | 4.409 pruebas en 35 módulos, sin fallos y con 124 omitidas |
 | Starter con Spring Boot 3.5.16 | Dos pruebas correctas, incluido un BPMN completo en memoria |
 | Persistencia y vuelta a Java 11 | Recorrido correcto en H2 1.4.197 y en PostgreSQL 18.6, con Hibernate 6.6.53.Final y Narayana 7.2.2.Final en el tramo Java 21 |
 | Esquema | El volcado de estructura coincide en los tres pasos: 538 líneas en H2 y 2.901 en PostgreSQL |
 | Suites de persistencia en PostgreSQL 18.6 | 1.795 pruebas en 8 módulos: 11 fallan por cómo están escritas y 26 omitidas. Ver [PostgreSQL](#postgresql) |
 | EJB en WildFly 36.0.1.Final | `jbpm-executor-ejb` 11 de 11 y `jbpm-services-ejb-impl` 117 de 117 |
 
-La regresión en H2 y los EJB corrieron sobre `6b348cd44`, el merge que trae la lectura de roles JAAS en Java 14 o superior y ASM 7.3.1. Las dos pruebas de más frente a la referencia `javax` son las de JAAS, y una se omite en Java 21. La instalación desde cero y los laboratorios corrieron sobre `0125d6088`, antes de ese merge. Las suites de PostgreSQL también, y `jbpm-kie-services` se repitió con `e9f3d653b`. Los registros están en `.local/regresion-merge/` y `.local/check3/`.
+La regresión corrió dos veces después del merge `6b348cd44`, la segunda con los comandos del workflow de CI. La primera dio un error intermitente, descrito abajo, y la segunda ninguno. Los EJB corrieron sobre ese merge y el laboratorio en H2 se repitió con el workflow. El merge trae la lectura de roles JAAS en Java 14 o superior y ASM 7.3.1. Las dos pruebas de más frente a la referencia `javax` son las de JAAS, y una se omite en Java 21. La instalación desde cero, el laboratorio en PostgreSQL y sus suites corrieron antes, sobre `0125d6088`, y `jbpm-kie-services` se repitió con `e9f3d653b`. Los registros están en `.local/regresion-merge/` y `.local/check3/`.
 
 Las pruebas con plazos dependen del reloj. Dos fallaron alguna vez con la máquina cargada:
 
-- `GlobalThreadPoolTimerServiceTest.testIntermediateTimerWithGlobalTestServiceSimulateCMT` dio un error en la regresión del merge. Pasó en las cuatro regresiones anteriores, tres de tres veces por separado y al repetir `jbpm-test-coverage` completo. Parece una carrera de la prueba: consulta el proceso cuando sale el último temporizador, que puede no haber confirmado su transacción.
+- `GlobalThreadPoolTimerServiceTest.testIntermediateTimerWithGlobalTestServiceSimulateCMT` dio un error en la primera regresión del merge. Pasó en las cuatro anteriores, tres de tres veces por separado y en las dos repeticiones de `jbpm-test-coverage`. Parece una carrera de la prueba: consulta el proceso cuando sale el último temporizador, que puede no haber confirmado su transacción.
 - `GlobalQuartzRAMTimerServiceTest` falló un caso y pasó tres de tres veces sola.
 
 `docs/java21/PLAN-COMPATIBILIDAD.md` y `docs/java21/consumidor` describen la versión `javax`. Sus dependencias y su configuración de JAXB no valen tal cual para esta rama.
@@ -51,6 +51,10 @@ Para repetir la regresión del motor y revisar los conectores por separado, usá
 mvn "${args[@]}" -fae -pl :jbpm-test,:jbpm-test-coverage -am -Dintegration-tests -DskipTests=false test
 mvn "${args[@]}" -fae -pl :jbpm-executor-cdi,:jbpm-services-cdi,:jbpm-workitems-bpmn2,:jbpm-workitems-email,:jbpm-xes,:jbpm-db-scripts -am test
 ```
+
+## CI
+
+[El workflow](../.github/workflows/pull_request.yml) corre en GitHub en cada push a `migration/java21-jakarta`, en cada PR y a pedido. Cuatro trabajos en paralelo preparan e instalan el fork con Temurin 21 y Maven 3.8.1. Tres se reparten los 35 módulos de la regresión y el cuarto prueba el starter y el laboratorio en H2. Los cambios que solo tocan archivos `.md` no lo disparan. Las suites EJB y las de PostgreSQL no están incluidas: hay que correrlas a mano.
 
 ## Uso en la aplicación
 

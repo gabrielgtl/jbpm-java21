@@ -96,6 +96,12 @@ jobs:
           export JDK_ORIGINAL="$JAVA_HOME_11_X64" MVN="$(command -v mvn)" REPO="$HOME/.m2/repository"
           jakarta/lab/run.sh
 
+      - name: List failed tests
+        if: failure()
+        run: |
+          find . -path '*/surefire-reports/*.txt' -exec grep -hE -A1 '<<< (FAILURE|ERROR)!' {} + |
+            grep -v '^--$' | paste -d ' ' - - | head -10 | cut -c1-400 | sed 's/^/::error::/'
+
       - name: Keep test reports
         if: failure()
         uses: actions/upload-artifact@v7
