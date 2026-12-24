@@ -25,7 +25,6 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -37,6 +36,8 @@ import jakarta.persistence.Table;
 import org.jbpm.services.task.utils.CollectionUtils;
 import org.kie.api.task.model.I18NText;
 import org.kie.api.task.model.OrganizationalEntity;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="Reassignment",
@@ -44,7 +45,10 @@ import org.kie.api.task.model.OrganizationalEntity;
 public class ReassignmentImpl implements org.kie.internal.task.api.model.Reassignment {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "reassignmentIdSeq")
+    @GenericGenerator(name = "reassignmentIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "REASSIGNMENT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long                       id;
 
     @OneToMany(cascade = CascadeType.ALL, targetEntity=I18NTextImpl.class)

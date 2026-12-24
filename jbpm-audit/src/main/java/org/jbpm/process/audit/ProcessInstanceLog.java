@@ -22,7 +22,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
@@ -35,6 +34,8 @@ import org.jbpm.process.audit.event.AuditEventBuilder;
 import org.kie.api.runtime.KieRuntime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "ProcessInstanceLog", indexes = {@Index(name = "IDX_PInstLog_duration", columnList = "duration"),
@@ -61,7 +62,10 @@ public class ProcessInstanceLog implements Serializable, AuditEvent, org.kie.api
 
 	
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "processInstanceLogIdSeq")
+    @GenericGenerator(name = "processInstanceLogIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "PROC_INST_LOG_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
 	private long id;
 	
     private long processInstanceId;

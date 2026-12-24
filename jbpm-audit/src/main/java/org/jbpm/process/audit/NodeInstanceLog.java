@@ -22,7 +22,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
@@ -30,6 +29,8 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.jbpm.process.audit.event.AuditEvent;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "NodeInstanceLog", indexes = {@Index(name = "IDX_NInstLog_pInstId", columnList = "processInstanceId"),
@@ -42,7 +43,10 @@ public class NodeInstanceLog implements Serializable, AuditEvent, org.kie.api.ru
 	private static final long serialVersionUID = 510l;
 	
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "nodeInstanceLogIdSeq")
+    @GenericGenerator(name = "nodeInstanceLogIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "NODE_INST_LOG_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
 	private long id;
     
     private long processInstanceId;

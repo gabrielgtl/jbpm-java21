@@ -23,7 +23,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
@@ -36,6 +35,8 @@ import org.kie.internal.jaxb.CorrelationKeyXmlAdapter;
 import org.kie.internal.process.CorrelationProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(indexes = @Index(name = "IDX_CorrelationKeyInfo_name", unique = true, columnList = "name"))
@@ -48,7 +49,10 @@ public class CorrelationKeyInfo implements PersistentCorrelationKey, Serializabl
     private final int CORRELATION_KEY_LOG_LENGTH = Integer.parseInt(System.getProperty("org.jbpm.correlationkey.length", "255"));
 
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "correlationKeyInfoIdSeq")
+    @GenericGenerator(name = "correlationKeyInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CORRELATION_KEY_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "keyId")
     private long id;
     

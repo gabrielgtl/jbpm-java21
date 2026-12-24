@@ -22,7 +22,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -34,6 +33,8 @@ import jakarta.persistence.Transient;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "ErrorInfo", indexes = {@Index(name = "IDX_ErrorInfo_Id", columnList = "REQUEST_ID")})
@@ -49,7 +50,10 @@ public class ErrorInfo implements org.kie.internal.executor.api.ErrorInfo, Seria
     private final int STACKTRACE_LOG_LENGTH = Integer.parseInt(System.getProperty("org.kie.executor.stacktrace.length", "5000"));
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "errorInfoIdSeq")
+    @GenericGenerator(name = "errorInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "ERROR_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id;
     @Column(name="timestamp")
     @Temporal(TemporalType.TIMESTAMP)

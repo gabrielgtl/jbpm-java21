@@ -20,7 +20,6 @@ import java.io.Serializable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
@@ -31,6 +30,8 @@ import jakarta.persistence.Version;
 import org.kie.internal.process.CorrelationProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "CorrelationPropertyInfo", indexes = {@Index(name = "IDX_CorrPropInfo_Id", columnList = "correlationKey_keyId")})
@@ -56,7 +57,10 @@ public class CorrelationPropertyInfo implements CorrelationProperty<String>, Ser
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "correlationPropertyInfoIdSeq")
+    @GenericGenerator(name = "correlationPropertyInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CORRELATION_PROP_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "propertyId")
     private long id;
     

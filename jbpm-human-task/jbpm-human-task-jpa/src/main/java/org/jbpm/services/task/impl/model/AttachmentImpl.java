@@ -25,7 +25,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.ManyToOne;
@@ -35,6 +34,8 @@ import org.kie.api.task.model.Content;
 import org.kie.api.task.model.User;
 import org.kie.internal.task.api.model.AccessType;
 import org.kie.internal.task.api.model.InternalAttachment;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="Attachment",
@@ -44,7 +45,10 @@ import org.kie.internal.task.api.model.InternalAttachment;
 public class AttachmentImpl implements InternalAttachment {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "attachmentIdSeq")
+    @GenericGenerator(name = "attachmentIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "ATTACHMENT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     private Long   id = 0L;
 

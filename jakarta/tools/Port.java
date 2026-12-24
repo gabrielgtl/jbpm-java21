@@ -33,21 +33,46 @@ public class Port extends Remapper {
     private byte[] adapt(byte[] input) {
         ClassReader reader = new ClassReader(input);
         ClassWriter writer = new ClassWriter(0);
+        boolean drools = reader.getClassName().startsWith("org/drools/persistence/");
         reader.accept(new ClassRemapper(writer, this) {
+            private String sequence;
+
+            @Override
+            public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                if (!drools || !desc.equals("Ljavax/persistence/SequenceGenerator;")) return super.visitAnnotation(desc, visible);
+                return new AnnotationVisitor(Opcodes.ASM9) {
+                    @Override
+                    public void visit(String name, Object value) {
+                        if (name.equals("sequenceName")) sequence = (String) value;
+                    }
+                };
+            }
+
             @Override
             public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
-                return new FieldVisitor(Opcodes.ASM9, super.visitField(access, name, descriptor, signature, value)) {
+                FieldVisitor field = super.visitField(access, name, descriptor, signature, value);
+                if (sequence == null) return field;
+                return new FieldVisitor(Opcodes.ASM9, field) {
                     @Override
                     public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
-                        AnnotationVisitor av = super.visitAnnotation(desc, visible);
-                        // Hibernate 5 legacy AUTO used identity columns in the H2 reference schema.
-                        if (!desc.equals("Ljavax/persistence/GeneratedValue;")
-                                || !(reader.getClassName().equals("org/drools/persistence/info/SessionInfo")
-                                || reader.getClassName().equals("org/drools/persistence/info/WorkItemInfo"))) {
-                            return av;
+                        if (!desc.equals("Ljavax/persistence/GeneratedValue;")) return super.visitAnnotation(desc, visible);
+                        // Hibernate 5 resolved AUTO to an identity column or to the named sequence according to the
+                        // database. Hibernate 6 always takes the sequence, so ask for the native strategy.
+                        AnnotationVisitor generated = super.visitAnnotation(desc, visible);
+                        generated.visit("generator", sequence);
+                        generated.visitEnd();
+                        AnnotationVisitor generic = super.visitAnnotation("Lorg/hibernate/annotations/GenericGenerator;", true);
+                        generic.visit("name", sequence);
+                        generic.visit("strategy", "native");
+                        AnnotationVisitor parameters = generic.visitArray("parameters");
+                        for (String[] p : new String[][] {{"sequence_name", sequence}, {"increment_size", "1"}}) {
+                            AnnotationVisitor parameter = parameters.visitAnnotation(null, "Lorg/hibernate/annotations/Parameter;");
+                            parameter.visit("name", p[0]);
+                            parameter.visit("value", p[1]);
+                            parameter.visitEnd();
                         }
-                        av.visitEnum("strategy", "Ljakarta/persistence/GenerationType;", "IDENTITY");
-                        av.visitEnd();
+                        parameters.visitEnd();
+                        generic.visitEnd();
                         return null;
                     }
                 };

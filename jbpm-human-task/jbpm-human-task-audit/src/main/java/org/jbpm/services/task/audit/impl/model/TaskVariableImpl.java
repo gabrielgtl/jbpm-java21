@@ -24,6 +24,8 @@ import jakarta.persistence.*;
 import org.kie.internal.task.api.TaskVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "TaskVariableImpl", indexes = {
@@ -40,7 +42,10 @@ public class TaskVariableImpl implements TaskVariable, Serializable {
     private final int VARIABLE_LOG_LENGTH = Integer.parseInt(System.getProperty("org.jbpm.task.var.log.length", "4000"));
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "taskVarIdSeq")
+    @GenericGenerator(name = "taskVarIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "TASK_VAR_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id;
 
     private Long taskId;

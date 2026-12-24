@@ -29,7 +29,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
@@ -39,6 +38,8 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 import org.kie.api.executor.STATUS;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 
 @Entity
@@ -49,7 +50,10 @@ public class RequestInfo implements org.kie.internal.executor.api.RequestInfo, S
     private static final long serialVersionUID = 5823083735663566537L;
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "requestInfoIdSeq")
+    @GenericGenerator(name = "requestInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "REQUEST_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id;
     @Column(name="timestamp")
     @Temporal(TemporalType.TIMESTAMP)

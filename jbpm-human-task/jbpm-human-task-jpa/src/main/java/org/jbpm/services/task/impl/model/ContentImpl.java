@@ -24,19 +24,23 @@ import java.util.Arrays;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 import org.kie.internal.task.api.model.InternalContent;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="Content")
 public class ContentImpl implements InternalContent {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "contentIdSeq")
+    @GenericGenerator(name = "contentIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CONTENT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long   id = 0L;;
     
     @Lob

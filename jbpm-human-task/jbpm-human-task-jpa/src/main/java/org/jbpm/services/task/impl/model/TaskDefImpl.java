@@ -27,9 +27,10 @@ import jakarta.persistence.Column;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 /**
  *
@@ -39,7 +40,10 @@ import jakarta.persistence.Table;
 public class TaskDefImpl implements org.kie.internal.task.api.model.TaskDef {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "taskDefIdSeq")
+    @GenericGenerator(name = "taskDefIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "TASK_DEF_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     private long id;
     

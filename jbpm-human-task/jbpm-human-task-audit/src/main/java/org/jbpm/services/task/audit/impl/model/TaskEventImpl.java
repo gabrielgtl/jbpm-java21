@@ -29,7 +29,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
@@ -38,6 +37,8 @@ import jakarta.persistence.Version;
 
 import org.kie.internal.task.api.model.InternalTaskData;
 import org.kie.internal.task.api.model.TaskEvent;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 /**
  *
@@ -49,7 +50,10 @@ public class TaskEventImpl implements TaskEvent, Serializable {
   private static final long serialVersionUID = 6304722095353315479L;
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @GeneratedValue(generator = "taskEventIdSeq")
+  @GenericGenerator(name = "taskEventIdSeq", strategy = "native", parameters = {
+          @Parameter(name = "sequence_name", value = "TASK_EVENT_ID_SEQ"),
+          @Parameter(name = "increment_size", value = "1")})
   @Column(name = "id")
   private Long id;
 

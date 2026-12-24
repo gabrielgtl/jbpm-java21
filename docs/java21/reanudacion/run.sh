@@ -8,6 +8,7 @@
 #   MVN           Maven used to compute both classpaths     (.local/toolchains/apache-maven-3.8.1/bin/mvn)
 #   SETTINGS      Maven settings                            (docs/java21/maven-settings.xml)
 #   REPO          local Maven repository holding the fork   (.local/m2)
+#   LAB_DB        h2 or postgresql, which needs initdb, pg_ctl, psql and pg_dump in PATH (h2)
 #   LAB_DIR       where trial-* folders are created         (.local/reanudacion)
 set -euo pipefail
 
@@ -58,15 +59,39 @@ if [[ "${JAKARTA:-0}" == 1 ]]; then
   # Compile identical checks against the two incompatible persistence APIs.
   sed -e 's/import javax.persistence/import jakarta.persistence/' \
       -e 's/org.hibernate.dialect.H2Dialect/org.hibernate.community.dialect.H2LegacyDialect/' \
+      -e 's/org.hibernate.dialect.PostgreSQL95Dialect/org.hibernate.dialect.PostgreSQLDialect/' \
       "$here/src/main/java/lab/Lab.java" > "$work/Lab.java"
   "$JDK_FORK/bin/javac" --release 21 -proc:none -cp "$(cat "$work/cp-fork.txt")" \
       -d "$work/boot" "$work/Lab.java" "$boot/BootLab.java"
   cp "$here"/src/main/resources/* "$work/boot/"
 fi
 
+lab_opts=()
+if [[ "${LAB_DB:-h2}" == postgresql ]]; then
+  # Throwaway server with the schema shipped by jBPM. APP owns no object and cannot run DDL.
+  port="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
+  export PGPASSWORD=sasa
+  initdb -D "$work/pg" -U sa -A scram-sha-256 --pwfile=<(echo sasa) > "$work/pg.log"
+  trap 'pg_ctl -D "$work/pg" -m fast stop >> "$work/pg.log"' EXIT
+  pg_ctl -w -D "$work/pg" -l "$work/pg-server.log" -o "-c listen_addresses=127.0.0.1 -p $port -k $work" start >> "$work/pg.log"
+  pg=(-h 127.0.0.1 -p "$port" -U sa)
+  createdb "${pg[@]}" lab
+  psql "${pg[@]}" -q -v ON_ERROR_STOP=1 -d lab \
+    -f "$root/jbpm-db-scripts/src/main/resources/db/ddl-scripts/postgresql/postgresql-jbpm-schema.sql" \
+    -c "CREATE USER app PASSWORD 'app'" \
+    -c "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO app" \
+    -c "GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO app"
+  lab_opts=("-Dlab.pg.port=$port")
+fi
+
+dump() {
+  [[ "${LAB_DB:-h2}" != postgresql ]] || pg_dump "${pg[@]}" --schema-only lab | grep -vE '^\\(un)?restrict ' > "$work/run/schema-$1.sql"
+}
+
 step() {  # jdk classpath-file step label [classes] [main]
   echo "=== $4"
-  (cd "$work" && "$1/bin/java" -cp "$work/${5:-classes}:$(cat "$2")" "${6:-lab.Lab}" "$3" "$work/run" "$4") 2>&1 | tee "$work/$4.log"
+  (cd "$work" && "$1/bin/java" ${lab_opts[@]+"${lab_opts[@]}"} -cp "$work/${5:-classes}:$(cat "$2")" "${6:-lab.Lab}" "$3" "$work/run" "$4") 2>&1 | tee "$work/$4.log"
+  dump "$4"
 }
 step "$JDK_ORIGINAL" "$work/cp-original.txt" prepare original-java11
 if [[ "${JAKARTA:-0}" == 1 ]]; then

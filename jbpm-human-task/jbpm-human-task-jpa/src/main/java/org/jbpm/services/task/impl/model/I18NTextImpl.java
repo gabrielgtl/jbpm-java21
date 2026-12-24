@@ -24,13 +24,14 @@ import java.util.List;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 import org.kie.internal.task.api.model.InternalI18NText;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="I18NText",
@@ -46,7 +47,10 @@ import org.kie.internal.task.api.model.InternalI18NText;
 public class I18NTextImpl implements InternalI18NText {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "i18nTextIdSeq")
+    @GenericGenerator(name = "i18nTextIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "I18NTEXT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     private Long   id = null;
 

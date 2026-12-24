@@ -19,7 +19,6 @@ package org.jbpm.kie.services.impl.query.persistence;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
@@ -28,6 +27,8 @@ import jakarta.persistence.UniqueConstraint;
 import org.jbpm.kie.services.impl.query.SqlQueryDefinition;
 import org.jbpm.services.api.query.model.QueryDefinition;
 import org.jbpm.services.api.query.model.QueryDefinition.Target;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 /*
  * Named queries defined in services orm file
@@ -37,7 +38,10 @@ import org.jbpm.services.api.query.model.QueryDefinition.Target;
 public class QueryDefinitionEntity {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "queryDefIdSeq")
+    @GenericGenerator(name = "queryDefIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "QUERY_DEF_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     private Long id;
  

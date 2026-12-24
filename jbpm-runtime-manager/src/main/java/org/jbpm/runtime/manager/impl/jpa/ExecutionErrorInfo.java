@@ -22,7 +22,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
@@ -30,6 +29,8 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 
 import org.kie.internal.runtime.error.ExecutionError;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 
 @Entity
@@ -64,7 +65,10 @@ public class ExecutionErrorInfo extends ExecutionError implements Serializable {
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "execErrorInfoIdSeq")
+    @GenericGenerator(name = "execErrorInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "EXEC_ERROR_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     public Long getId() {
         return id;

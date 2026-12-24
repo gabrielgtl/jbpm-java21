@@ -20,13 +20,14 @@ import java.util.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 
 import org.kie.internal.task.api.AuditTask;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "AuditTaskImpl", indexes = {
@@ -43,7 +44,10 @@ public class AuditTaskImpl implements Serializable,
     private static final long serialVersionUID = 5388016330549830043L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "auditIdSeq")
+    @GenericGenerator(name = "auditIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "AUDIT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id;
 
     private Long taskId;

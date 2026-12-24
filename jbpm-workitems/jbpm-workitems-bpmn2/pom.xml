@@ -254,6 +254,14 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-remote-resources-plugin</artifactId>
         <version>1.5</version>
+        <!-- Maven does not order the reactor by resourceBundle. -->
+        <dependencies>
+          <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>jbpm-workitems-template-resources</artifactId>
+            <version>${project.version}</version>
+          </dependency>
+        </dependencies>
         <configuration>
           <resourceBundles>
             <resourceBundle>${project.groupId}:jbpm-workitems-template-resources:${project.version}</resourceBundle>

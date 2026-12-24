@@ -20,10 +20,11 @@ import java.io.Serializable;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames="caseIdPrefix")})
@@ -32,7 +33,10 @@ public class CaseIdInfo implements Serializable {
     private static final long serialVersionUID = -6342444682573333987L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "caseIdInfoIdSeq")
+    @GenericGenerator(name = "caseIdInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CASE_ID_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id;
     
     private String caseIdPrefix;

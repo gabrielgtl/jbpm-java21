@@ -20,7 +20,6 @@ import java.io.Serializable;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
@@ -28,6 +27,8 @@ import jakarta.persistence.Table;
 import org.kie.api.task.model.Group;
 import org.kie.api.task.model.OrganizationalEntity;
 import org.kie.api.task.model.User;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(indexes = { 
@@ -42,7 +43,10 @@ public class CaseRoleAssignmentLog implements Serializable {
     private static final int GROUP_TYPE = 2;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "caseRoleAssignLogIdSeq")
+    @GenericGenerator(name = "caseRoleAssignLogIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CASE_ROLE_ASSIGN_LOG_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private long id;
 
     private long processInstanceId;

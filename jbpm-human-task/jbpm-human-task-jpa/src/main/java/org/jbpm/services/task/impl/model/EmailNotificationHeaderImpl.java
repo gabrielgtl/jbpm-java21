@@ -26,17 +26,21 @@ import java.io.ObjectOutput;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "email_header")
 public class EmailNotificationHeaderImpl implements org.kie.internal.task.api.model.EmailNotificationHeader {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "emailNotificationHeadIdSeq")
+    @GenericGenerator(name = "emailNotificationHeadIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "EMAILNOTIFHEAD_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long   id;
     
     private String language;    

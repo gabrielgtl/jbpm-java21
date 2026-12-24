@@ -25,7 +25,6 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -36,6 +35,8 @@ import org.jbpm.services.task.utils.CollectionUtils;
 import org.kie.internal.task.api.model.BooleanExpression;
 import org.kie.internal.task.api.model.Notification;
 import org.kie.internal.task.api.model.Reassignment;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="Escalation",
@@ -43,7 +44,10 @@ import org.kie.internal.task.api.model.Reassignment;
 public class EscalationImpl implements org.kie.internal.task.api.model.Escalation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "escalationIdSeq")
+    @GenericGenerator(name = "escalationIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "ESCALATION_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long                    id;
 
     private String                  name;

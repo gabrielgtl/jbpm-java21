@@ -15,10 +15,10 @@ import org.springframework.context.support.GenericApplicationContext;
 public class BootLab extends Lab {
     private ConfigurableApplicationContext context;
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         System.out.printf("Spring Boot %s, Hibernate %s%n", SpringBootVersion.getVersion(),
                 org.hibernate.Version.getVersionString());
-        new BootLab().run(args);
+        start(new BootLab(), args);
     }
 
     @Override

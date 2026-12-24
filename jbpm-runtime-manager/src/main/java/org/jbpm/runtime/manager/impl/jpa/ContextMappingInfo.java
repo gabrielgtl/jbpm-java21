@@ -20,13 +20,14 @@ import java.io.Serializable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 /**
  * The main entity that helps the runtime manager keep track of which context is bound to which <code>KieSession</code>.
@@ -59,7 +60,10 @@ public class ContextMappingInfo implements Serializable {
     private static final long serialVersionUID = 533985957655465840L;
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "contextMappingInfoIdSeq")
+    @GenericGenerator(name = "contextMappingInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CONTEXT_MAPPING_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long mappingId;
 
     @Version

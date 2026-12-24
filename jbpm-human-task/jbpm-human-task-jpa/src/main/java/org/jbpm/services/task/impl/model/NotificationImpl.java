@@ -26,7 +26,6 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -39,6 +38,8 @@ import org.jbpm.services.task.utils.CollectionUtils;
 import org.kie.api.task.model.I18NText;
 import org.kie.api.task.model.OrganizationalEntity;
 import org.kie.internal.task.api.model.NotificationType;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name="Notification",
@@ -46,7 +47,10 @@ import org.kie.internal.task.api.model.NotificationType;
 public class NotificationImpl implements org.kie.internal.task.api.model.Notification  {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "notificationIdSeq")
+    @GenericGenerator(name = "notificationIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "NOTIFICATION_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "id")
     private Long                             id;
 

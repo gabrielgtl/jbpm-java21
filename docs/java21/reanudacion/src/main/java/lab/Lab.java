@@ -42,7 +42,8 @@ import org.kie.test.util.db.DataSourceFactory;
 import org.kie.test.util.db.PoolingDataSourceWrapper;
 
 /**
- * Resume/rollback lab. Each invocation is one JVM step over the same H2 file database.
+ * Resume/rollback lab. Each invocation is one JVM step over the same H2 file database, or over the
+ * PostgreSQL server in -Dlab.pg.port, whose schema and APP user run.sh creates beforehand.
  *
  * <pre>
  *   prepare &lt;dir&gt; &lt;label&gt;  create the schema as the admin user, create APP (row rights only), start round 1
@@ -56,7 +57,17 @@ public class Lab {
     private static final String[] PROCESSES = {"signal", "task", "timer"};
 
     public static void main(String[] args) throws Exception {
-        new Lab().run(args);
+        start(new Lab(), args);
+    }
+
+    /** Timer threads outlive a failed step, so end the JVM explicitly. */
+    protected static void start(Lab lab, String[] args) {
+        try {
+            lab.run(args);
+        } catch (Throwable e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
     }
 
     protected RuntimeManager open(RuntimeEnvironment env) {
@@ -73,6 +84,7 @@ public class Lab {
         String label = args[2];
         boolean prepare = "prepare".equals(step);
         Path stateFile = dir.resolve("state.properties");
+        String pgPort = System.getProperty("lab.pg.port");
         String url = "jdbc:h2:file:" + dir.resolve("db") + ";AUTO_SERVER=FALSE";
 
         System.setProperty("jbpm.data.dir", dir.toString());
@@ -94,6 +106,16 @@ public class Lab {
         ds.setProperty("user", prepare ? "sa" : "APP");
         ds.setProperty("password", prepare ? "sasa" : "app");
         ds.setProperty("url", url);
+        if (pgPort != null) {
+            ds.setProperty("className", "org.postgresql.xa.PGXADataSource");
+            ds.setProperty("driverClassName", "org.postgresql.Driver");
+            ds.setProperty("user", "app");
+            ds.setProperty("password", "app");
+            ds.setProperty("url", "jdbc:postgresql://localhost:" + pgPort + "/lab");
+            ds.setProperty("serverName", "localhost");
+            ds.setProperty("portNumber", pgPort);
+            ds.setProperty("databaseName", "lab");
+        }
         // DataSourceFactory, not PersistenceUtil: the latter rewrites H2 URLs to its own TCP server.
         PoolingDataSourceWrapper pds = DataSourceFactory.setupPoolingDataSource("jdbc/jbpm-ds", ds);
 
@@ -101,6 +123,11 @@ public class Lab {
         jpa.put("hibernate.hbm2ddl.auto", prepare ? "create" : "none");
         jpa.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
         jpa.put("hibernate.default_schema", "PUBLIC");
+        if (pgPort != null) {
+            jpa.put("hibernate.hbm2ddl.auto", "none");
+            jpa.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQL95Dialect");
+            jpa.put("hibernate.default_schema", "public");
+        }
         EntityManagerFactory emf = Persistence.createEntityManagerFactory("org.jbpm.persistence.jpa", jpa);
 
         Properties users = new Properties();
@@ -147,6 +174,10 @@ public class Lab {
             pds.close();
         }
 
+        if (pgPort != null) { // run.sh dumps the PostgreSQL schema
+            log("LAB OK %s", label);
+            System.exit(0);
+        }
         try (Connection c = DriverManager.getConnection(url, "sa", "sasa"); Statement s = c.createStatement()) {
             if (prepare) {
                 s.execute("CREATE USER APP PASSWORD 'app'");

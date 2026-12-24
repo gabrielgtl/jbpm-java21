@@ -21,7 +21,6 @@ import java.util.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
@@ -31,6 +30,8 @@ import jakarta.persistence.Transient;
 import org.jbpm.casemgmt.api.audit.CaseFileData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(indexes = { 
@@ -46,7 +47,10 @@ public class CaseFileDataLog implements Serializable, CaseFileData {
     private final int VARIABLE_LOG_LENGTH = Integer.parseInt(System.getProperty("org.jbpm.cases.var.log.length", "255"));
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "caseFileDataLogIdSeq")
+    @GenericGenerator(name = "caseFileDataLogIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "CASE_FILE_DATA_LOG_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private long id;
 
     private String caseId;

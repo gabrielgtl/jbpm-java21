@@ -29,7 +29,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -54,12 +53,17 @@ import org.jbpm.process.instance.impl.ProcessInstanceImpl;
 import org.jbpm.workflow.instance.impl.WorkflowProcessInstanceImpl;
 import org.kie.api.runtime.Environment;
 import org.kie.api.runtime.process.ProcessInstance;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 public class ProcessInstanceInfo implements PersistentProcessInstance {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "processInstanceInfoIdSeq")
+    @GenericGenerator(name = "processInstanceInfoIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "PROCESS_INSTANCE_INFO_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     @Column(name = "InstanceId")
     private Long                              processInstanceId;
 

@@ -25,7 +25,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Lob;
@@ -34,6 +33,8 @@ import jakarta.persistence.Table;
 
 import org.kie.api.task.model.User;
 import org.kie.internal.task.api.model.InternalComment;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Parameter;
 
 @Entity
 @Table(name = "task_comment",
@@ -42,7 +43,10 @@ import org.kie.internal.task.api.model.InternalComment;
 public class CommentImpl implements InternalComment  {
     
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(generator = "commentIdSeq")
+    @GenericGenerator(name = "commentIdSeq", strategy = "native", parameters = {
+            @Parameter(name = "sequence_name", value = "COMMENT_ID_SEQ"),
+            @Parameter(name = "increment_size", value = "1")})
     private Long id = 0L;
 
     @Lob @Column(length=65535)
