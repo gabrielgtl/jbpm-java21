@@ -527,6 +527,16 @@
                 <artifactId>nashorn-core</artifactId>
                 <version>15.7</version>
             </dependency>
+            <!-- Nashorn 15.7 is built against ASM 7.3.1 and brings asm-analysis/commons/tree/util 7.3.1, but kie-parent
+                 manages asm itself at 7.1, which lacks RecordComponentVisitor: ClassNode, ClassRemapper,
+                 CheckClassAdapter and TraceClassVisitor then fail to link. The only other unshaded ASM user,
+                 cxf-core, needs just ClassWriter, and consumers outside this reactor already resolve 7.3.1 from
+                 nashorn-core. -->
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm</artifactId>
+                <version>7.3.1</version>
+            </dependency>
             <dependency>
                 <groupId>simple-jndi</groupId>
                 <artifactId>simple-jndi</artifactId>

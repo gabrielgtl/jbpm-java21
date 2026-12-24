@@ -50,10 +50,12 @@ mvn -s "$settings" "-Dmaven.repo.local=$repo" -pl jbpm-bpmn2 -am "-DskipTests" i
 mvn -s "$settings" "-Dmaven.repo.local=$repo" -f docs/java21/consumidor/pom.xml clean test
 ```
 
-Continuá solo si ambos comandos terminan en `BUILD SUCCESS`. El primero
-instala el BOM del fork, el motor BPMN y los módulos del reactor que necesita. El segundo
-ejecuta una prueba consumiendo esos artefactos desde un POM independiente.
-Comprueba JavaScript, MVEL y que un proceso BPMN llegue al estado completado.
+Continuá solo si los tres comandos terminan en `BUILD SUCCESS`. El primero
+instala el BOM del fork y el segundo, el motor BPMN y los módulos del reactor
+que necesita. El tercero ejecuta una prueba consumiendo esos artefactos desde
+un POM independiente. Comprueba JavaScript, MVEL, que un proceso BPMN llegue
+al estado completado, que se lea un descriptor de despliegue con JAXB y que
+XStream conserve tipos del JDK con los flags de la sección 3.
 Para ejecutar además la suite del motor, repetí el primer comando sustituyendo
 `-DskipTests install` por `clean test`.
 
@@ -114,6 +116,61 @@ Si tu aplicación usa los servicios CDI de jBPM (`jbpm-services-cdi`,
 `jbpm-executor-cdi`) con Weld 3.1 fuera de un servidor de aplicaciones,
 arrancá la JVM con `--add-opens java.base/java.lang=ALL-UNNAMED`. Weld abre
 `ClassLoader.defineClass` por reflexión y Java 16+ lo bloquea por defecto.
+
+### Requisitos de runtime en Java 21
+
+Java 11 sacó del JDK la implementación de JAXB y Java 17 cerró la reflexión
+sobre sus clases internas. Para que el motor se comporte como en Java 8 u 11:
+
+- **JAXB.** `kie-internal` lee con JAXB el `kie-deployment-descriptor.xml` de
+  cada KJAR, y los handlers REST y WebService también lo usan. Según el
+  módulo, jBPM trae solo la API (`jbpm-runtime-manager`, `jbpm-kie-services`)
+  o ninguna de las dos partes (`jbpm-flow`, `jbpm-bpmn2`). Agregá la
+  implementación, que trae también la API y activation, en la misma versión
+  que usa la suite del fork:
+
+  ```xml
+  <dependency>
+    <groupId>org.glassfish.jaxb</groupId>
+    <artifactId>jaxb-runtime</artifactId>
+    <version>2.3.6</version>
+    <scope>runtime</scope>
+  </dependency>
+  ```
+
+  Sin ella, leer un descriptor falla con `NoClassDefFoundError:
+  javax/xml/bind/JAXBContext` o, si el módulo trae la API, con
+  `Implementation of JAXB-API has not been found`. Si la aplicación corre en
+  un servidor que ya provee JAXB, no la empaquetes. El handler WebService de
+  `jbpm-workitems-bpmn2` necesita además `org.glassfish.jaxb:jaxb-xjc:2.3.6`
+  y un JDK completo: el cliente dinámico de CXF genera y compila clases en
+  runtime.
+- **XStream.** jBPM serializa con XStream los eventos de auditoría por JMS,
+  los valores de variables `Object` en definiciones y las unidades de
+  `DeploymentStore`. En Java 21, sin estos flags, XStream no escribe ni lee
+  `TreeMap`, `TreeSet`, `Properties`, `TimeZone`, `List.of`, `Arrays.asList`
+  ni las vistas de `Collections`, que Java 11 sí procesaba. Con ellos procesa
+  los mismos tipos que Java 11 y cada versión lee lo que escribe la otra:
+
+  ```text
+  --add-opens java.base/java.lang=ALL-UNNAMED
+  --add-opens java.base/java.util=ALL-UNNAMED
+  --add-opens java.base/java.util.concurrent=ALL-UNNAMED
+  --add-opens java.base/sun.util.calendar=ALL-UNNAMED
+  ```
+
+  El XML coincide byte a byte salvo en `TimeZone`: XStream guarda la tabla
+  interna del JDK que lo escribe, así que el valor leído da los mismos
+  offsets pero no es `equals` al `TimeZone` de otra build. El de `java.lang`
+  también cubre a Weld.
+- **Código propio que use la API de Nashorn.** Sus clases pasan de
+  `jdk.nashorn.api.scripting` a `org.openjdk.nashorn.api.scripting`. Los
+  scripts de los BPMN no cambian.
+
+`docs/java21/consumidor` comprueba los dos primeros puntos, y su POM muestra
+cómo declararlos. El estado
+completo y las decisiones pendientes están en el
+[plan de compatibilidad](docs/java21/PLAN-COMPATIBILIDAD.md).
 
 ## 4. Probar un proceso propio y volver al setup anterior
 

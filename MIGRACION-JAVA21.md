@@ -346,6 +346,44 @@ en `.local/evidence/dec22-*.log` y `.local/reanudacion/trial-RNM95p/`.
 Siguiente paso: completar el inventario de la fase 0 (motor de base, servidor,
 JTA, Quartz, KJAR) y repetir la fase 4 con una copia de la base real.
 
+**Análisis de compatibilidad (24 de diciembre de 2026).** Sobre `4f2bbe215`,
+con Maven 3.9.12, JBR 21.0.9 y Temurin 21.0.13.1, revisamos el reactor
+completo contra Java 21: una compilación de diagnóstico con `release 21`, un
+escaneo de las referencias al JDK de jBPM y de sus 240 JAR de terceros, y
+pruebas de XStream, CLDR, charset y JAXB. El estado, las decisiones
+pendientes y el plan por etapas quedaron en el
+[plan de compatibilidad](docs/java21/PLAN-COMPATIBILIDAD.md). Cambios:
+
+- `JAASUserGroupCallbackImpl` lanzaba `NoClassDefFoundError` en Java 14+
+  porque usaba `java.security.acl.Group`. Ahora busca la interfaz por nombre;
+  lo cubre `JAASUserGroupCallbackImplTest`.
+- El pom raíz gestiona `org.ow2.asm:asm` en 7.3.1, la versión contra la que
+  se compiló Nashorn 15.7.
+- La guía de setup documenta `jaxb-runtime` 2.3.6 y los `--add-opens` de
+  XStream, y el consumidor de ejemplo los comprueba.
+
+El reactor completo se ejecutó en una sola corrida con este comando:
+
+```bash
+mvn -B -ntp -s docs/java21/maven-settings.xml -Dmaven.repo.local="$PWD/.local/m2" \
+  -fae -Dmaven.test.failure.ignore=true -Dintegration-tests test
+```
+
+En JBR, sobre `4f2bbe215`, contabilizó 4.407 casos en 35 módulos, 123
+omitidos, sin fallos ni errores, en 1 h 16 min. Con los cambios, un
+`clean install` en JBR ejecutó las pruebas de 34 módulos: 3.861 casos, 100
+omitidos, sin fallos ni errores, es decir, los mismos más los dos de JAAS y
+sin `jbpm-test-coverage`, que requiere `-Dintegration-tests`. La misma suite
+en Temurin 21.0.13.1 se cortó en `jbpm-runtime-manager` porque otro build en
+la carpeta borró `jbpm-flow/target/`, y queda por repetir. El
+consumidor de ejemplo falla sin `jaxb-runtime` ni los flags y pasa con ellos,
+y la prueba de reanudación pasó con el fork en Temurin 21.0.13.1. Evidencia en
+`.local/evidence/dec24-*`, `.local/evidence/dec24-probes/` y
+`.local/reanudacion/trial-M2cii8/`.
+
+Siguiente paso: la etapa 1 del plan, el inventario del runtime original, que
+decide charset, formatos de fecha, roles JAAS y contenedor.
+
 En cada sesión registrar fecha, commit, variante de runtime probada, versión
 de JDK y Maven, comando, resultado, ruta local de evidencia y siguiente paso.
 Abrir cambios chicos por hallazgo al empezar la fase 3. Si el primer release
