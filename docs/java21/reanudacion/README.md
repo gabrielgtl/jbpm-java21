@@ -33,6 +33,9 @@ como mínimo). Desde el clon, con `JAVA_HOME` en un JDK 21:
 docs/java21/reanudacion/run.sh
 ```
 
+Con `LAB_DB=postgresql` usa un PostgreSQL temporal con el DDL oficial en lugar
+de H2. Necesita `initdb`, `pg_ctl`, `psql` y `pg_dump` en el `PATH`.
+
 Las variables `JDK_ORIGINAL`, `JDK_FORK`, `MVN`, `SETTINGS`, `REPO` y `LAB_DIR`
 están descritas al principio de `run.sh`. Cada corrida crea una carpeta
 `trial-*` nueva en `.local/reanudacion/`, con los logs, los classpath, la
@@ -40,7 +43,7 @@ base y los esquemas. Termina con `ALL STEPS OK` y código de salida 0.
 
 ## Alcance
 
-Es una base H2 1.4.197 con un proceso de cada tipo, la estrategia singleton y
+Es una base H2 1.4.197, o un PostgreSQL vacío, con un proceso de cada tipo, la estrategia singleton y
 el servicio de timers por defecto. No reemplaza la prueba con el motor de base
 de datos, los procesos, los KJAR y la configuración del despliegue real
 (Quartz, servidor, gestor JTA), descrita en la fase 4 de `MIGRACION-JAVA21.md`.

@@ -7,14 +7,19 @@ Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada 
 | Comprobación | Resultado |
 | --- | --- |
 | Compilación | Los 72 proyectos del reactor compilan e instalan en una sola pasada |
-| Regresión completa, sobre una única revisión | 4.407 pruebas en 35 módulos, 123 omitidas y un fallo en la corrida, `BusinessCalendarTest.testTimerBusinessHour`. Repetida sola, la clase pasó tres de tres veces |
+| Instalación desde cero | Correcta con un clon y un repositorio Maven vacíos, siguiendo Cómo retomar hasta el laboratorio |
+| Regresión completa en H2 | 4.407 pruebas en 35 módulos, sin fallos y con 123 omitidas |
 | Starter con Spring Boot 3.5.16 | Dos pruebas correctas, incluido un BPMN completo en memoria |
-| Persistencia y vuelta a Java 11 | Recorrido correcto en H2 1.4.197 con Hibernate 6.6.53.Final y Narayana 7.2.2.Final en el tramo Java 21 |
-| Esquema | Las 538 líneas del volcado de estructura coinciden en los tres pasos |
+| Persistencia y vuelta a Java 11 | Recorrido correcto en H2 1.4.197 y en PostgreSQL 18.6, con Hibernate 6.6.53.Final y Narayana 7.2.2.Final en el tramo Java 21 |
+| Esquema | El volcado de estructura coincide en los tres pasos: 538 líneas en H2 y 2.901 en PostgreSQL |
+| Suites de persistencia en PostgreSQL 18.6 | 1.795 pruebas en 8 módulos: 11 fallan por cómo están escritas y 26 omitidas. Ver [PostgreSQL](#postgresql) |
+| EJB en WildFly 36.0.1.Final | `jbpm-executor-ejb` 11 de 11 y `jbpm-services-ejb-impl` 117 de 117 |
 
-La cantidad de pruebas y de omitidas coincide con la referencia de la rama `javax` en Java 21. El fallo es una carrera de la prueba original: espera 2 segundos y Quartz arranca con 2 segundos de demora. No se modificó. Los registros están en `.local/regresion-final/`, salvo los tres casos de `jbpm-services-ejb-timer` y las repeticiones, que quedaron en `.local/check3/`. No se ejecutaron `jbpm-executor-ejb`, `jbpm-services-ejb-impl`, `jbpm-services-ejb-client` ni `jbpm-container-test`, que necesitan un servidor de aplicaciones.
+La cantidad de pruebas y de omitidas de la regresión coincide con la referencia de la rama `javax` en Java 21. La regresión, los EJB y la instalación desde cero corrieron sobre `0125d6088`. Después se agregó `e9f3d653b`, que solo ordena consultas de `jbpm-kie-services`, y se repitieron ese módulo, `jbpm-services-cdi`, `jbpm-case-mgmt-impl` y `jbpm-services-ejb-impl`. Los registros están en `.local/regresion-final/` y `.local/check3/`.
 
-El [laboratorio](lab/BootLab.java) arranca tres JVM sobre el mismo archivo. jBPM original crea procesos en Java 11. El starter en Java 21 los reanuda y crea otros con un usuario sin permisos de DDL. Java 11 vuelve a abrir la base y continúa los procesos. Se comprueban señal, tarea humana y temporizador. La última ejecución correcta del laboratorio quedó en `.local/reanudacion-jakarta/trial-MeUB3T`, sobre la revisión actual.
+Las pruebas con plazos dependen del reloj. `GlobalQuartzRAMTimerServiceTest` falló un caso con la máquina cargada y pasó tres de tres veces sola.
+
+El [laboratorio](lab/BootLab.java) arranca tres JVM sobre el mismo archivo. jBPM original crea procesos en Java 11. El starter en Java 21 los reanuda y crea otros con un usuario sin permisos de DDL. Java 11 vuelve a abrir la base y continúa los procesos. Se comprueban señal, tarea humana y temporizador.
 
 ## Cómo retomar
 
@@ -56,11 +61,53 @@ Importá `org.jbpm:jbpm-java21-bom:7.74.1.Final-java21-jakarta` en `dependencyMa
 
 La aplicación aporta un bean `RuntimeEnvironment` con los BPMN y el callback de usuarios. Si hay un único candidato y falta un `RuntimeManager`, el starter crea un gestor singleton y lo cierra con el contexto. Fijá `jbpm.runtime.id` de forma estable. Para persistir, configurá además la unidad JPA, la fábrica de entidades y JTA. El laboratorio usa infraestructura de prueba y no configura automáticamente Spring Data.
 
+## PostgreSQL
+
+`jakarta/lab/run.sh` repite el recorrido Java 11, 21 y 11 sobre un PostgreSQL temporal con `LAB_DB=postgresql`. Las suites de persistencia se corren aparte. Usan otra base temporal y necesitan `initdb`, `pg_ctl` y `createdb` en el `PATH`:
+
+```bash
+jakarta/tools/pg-tests.sh .local/pg-tests
+```
+
+Las pruebas en PostgreSQL mostraron tres errores que H2 no deja ver. Los tres están corregidos:
+
+- **Generadores de id.** El port usaba `IDENTITY` en todas las bases y el primer alta fallaba con el id nulo. Ahora cada entidad usa la estrategia `native` de Hibernate con el nombre de secuencia original: secuencia en PostgreSQL y Oracle, identidad en H2, MySQL y SQL Server.
+- **Tareas para usuarios nuevos.** Crear una tarea para un usuario o grupo que no estaba en la base fallaba con `TransientObjectException`. Ahora `JPATaskPersistenceContext` inserta el usuario o grupo al persistirlo.
+- **Variables que faltaban en las búsquedas avanzadas.** `AdvanceRuntimeDataService` perdía variables sin avisar porque sus consultas no tenían `ORDER BY`. El defecto viene de jBPM 7.74.1, así que un sistema con la versión original en PostgreSQL también puede tenerlo.
+
+El script termina con error porque fallan 11 pruebas que no son portables a PostgreSQL:
+
+| Módulo | Fallos | Motivo |
+| --- | --- | --- |
+| `jbpm-executor` | 3 | Levantan su propio servidor H2 |
+| `jbpm-runtime-manager` y `jbpm-case-mgmt-impl` | 4 | Leen `SessionInfo` fuera de una transacción, y PostgreSQL no permite leer así sus objetos grandes |
+| `jbpm-kie-services`, `QueryServiceImplTest` | 3 | Dos usan un KJAR con sintaxis de H2 y otra un SQL que PostgreSQL rechaza |
+| `jbpm-kie-services`, `TaskQueryBuilderTest` | 1 | Supone un orden de tareas que la consulta no garantiza |
+
+## WildFly
+
+Los módulos EJB se probaron en WildFly 36.0.1.Final con el perfil `standalone-full.xml`, que incluye JMS. Con el servidor descomprimido en `WILDFLY`:
+
+```bash
+mvn "${args[@]}" -pl :jbpm-executor-ejb,:jbpm-services-ejb-impl,:jbpm-services-ejb-timer -DskipTests=false "-Djboss.server.home=$WILDFLY" verify
+```
+
+Un WAR propio necesita lo mismo que el de prueba:
+
+- `hibernate.jpa.compliance.query=false` en `persistence.xml`. WildFly activa JPQL estricto y las consultas del motor usan HQL.
+- El módulo `jdk.dynalink` en [jboss-deployment-structure.xml](../jbpm-services/jbpm-services-ejb/jbpm-services-ejb-impl/src/test/resources/jboss-deployment-structure.xml). MVEL lo usa.
+- `NON_KEYWORDS=VALUE` en la URL si la base es H2 2.x, porque el esquema tiene columnas `value`.
+
+Las pruebas EJB no se actualizaban desde 2017 a 2019 y varias esperaban el comportamiento de entonces. Se alinearon con las equivalentes de `jbpm-kie-services` y `jbpm-executor`. `EjbTimerServiceIntegrationTest` sigue omitida, como en el proyecto original.
+
 ## Pendientes antes de desplegar
 
 1. Adaptar los KJAR propios que tengan entidades JPA o clases JAXB. Si conservan anotaciones `javax`, el motor las ignora sin avisar: faltan columnas como `MAP_VAR_ID` o la clase no se registra. Pasó con cinco KJAR de prueba, que se adaptaron con [Port.java](tools/Port.java).
-2. Validar una copia de la base real con los GAV de origen, procesos activos y permisos restringidos. Se eligió `IDENTITY` por las columnas de la H2 histórica. Revisar generadores y secuencias antes de usar otro motor. No habilitar creación o actualización automática del esquema en producción.
-3. Repetir la preparación con un repositorio Maven vacío, como indica Cómo retomar. La última corrida reutilizó `.local/jakarta-m2`. Faltan pruebas de contenedores, KIE Server y OSGi. Los artefactos adaptados son locales y requieren revisión antes de distribuirlos.
+2. Validar una copia de la base real con los GAV de origen, procesos activos y permisos restringidos. No habilitar creación o actualización automática del esquema en producción.
+3. Probar MySQL, Oracle y SQL Server si se van a usar. En SQL Server, el DDL de la variante `springboot` crea secuencias y el fork espera columnas de identidad: esa combinación no funciona con los generadores actuales.
+4. Portar `jbpm-container-test` si hace falta. Apunta a EAP 7, Tomcat 9, WebLogic 12 y WebSphere 9, todos `javax`. `jbpm-services-ejb-client` está excluido desde el proyecto original: son pruebas manuales contra un servidor ya instalado.
+5. Probar KIE Server y OSGi. KIE Server está en otro repositorio y habría que portarlo aparte.
+6. Revisar los artefactos adaptados antes de distribuirlos. Por ahora son locales.
 
 Las pruebas CDI usan Weld 5.1.5.Final con `weld-api` 5.0.SP3, CDI 4.0.1, Arquillian 1.7.2.Final y `arquillian-weld-embedded` 3.0.2.Final, todos artefactos oficiales. Hay que mover esas versiones juntas: con `weld-api` 3.1 Weld vuelve a buscar clases `javax`.
 
