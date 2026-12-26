@@ -22,7 +22,12 @@ import org.springframework.context.annotation.Bean;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/** The engine in memory. Without a database, the application excludes the data source. */
 public class JbpmAutoConfigurationTest {
+
+    private static final String NO_DATABASE = "spring.autoconfigure.exclude="
+            + "io.agroal.springframework.boot.AgroalDataSourceAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration";
 
     @SpringBootConfiguration(proxyBeanMethods = false)
     @EnableAutoConfiguration
@@ -54,7 +59,8 @@ public class JbpmAutoConfigurationTest {
 
     @Test
     public void createsNoManagerWithoutAnEnvironment() {
-        try (var context = new SpringApplicationBuilder(Application.class).web(WebApplicationType.NONE).run()) {
+        try (var context = new SpringApplicationBuilder(Application.class)
+                .web(WebApplicationType.NONE).properties(NO_DATABASE).run()) {
             assertTrue(context.getBeansOfType(RuntimeManager.class).isEmpty());
         }
     }
@@ -62,7 +68,7 @@ public class JbpmAutoConfigurationTest {
     @Test
     public void runsProcessWithTheStarterAlone() {
         try (var context = new SpringApplicationBuilder(Application.class, Processes.class)
-                .web(WebApplicationType.NONE).properties("jbpm.runtime.id=smoke").run()) {
+                .web(WebApplicationType.NONE).properties(NO_DATABASE, "jbpm.runtime.id=smoke").run()) {
             RuntimeManager manager = context.getBean(RuntimeManager.class);
             assertEquals("smoke", manager.getIdentifier());
             var engine = manager.getRuntimeEngine(EmptyContext.get());

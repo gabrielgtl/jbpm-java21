@@ -9,7 +9,7 @@ Corte del 24 de diciembre de 2026 en la rama `migration/java21-jakarta`, basada 
 | Compilación | Los 72 proyectos del reactor compilan e instalan en una sola pasada |
 | Instalación desde cero | Correcta con un clon y un repositorio Maven vacíos, siguiendo Cómo retomar hasta el laboratorio |
 | Regresión completa en H2 | 4.409 pruebas en 35 módulos, sin fallos y con 124 omitidas |
-| Starter con Spring Boot 3.5.16 | Dos pruebas correctas, incluido un BPMN completo en memoria |
+| Starter con Spring Boot 3.5.16 | Seis pruebas correctas en H2: motor en memoria, transacción compartida con la aplicación, rollback, reinicio, temporizador y sesión por proceso. Las cuatro de persistencia pasan también en PostgreSQL 16 |
 | Persistencia y vuelta a Java 11 | Recorrido correcto en H2 1.4.197 y en PostgreSQL 18.6, con Hibernate 6.6.53.Final y Narayana 7.2.2.Final en el tramo Java 21 |
 | Esquema | El volcado de estructura coincide en los tres pasos: 538 líneas en H2 y 2.901 en PostgreSQL |
 | Suites de persistencia en PostgreSQL 18.6 | 1.795 pruebas en 8 módulos: 11 fallan por cómo están escritas y 26 omitidas. Ver [PostgreSQL](#postgresql) |
@@ -68,7 +68,37 @@ Importá `org.jbpm:jbpm-java21-bom:7.74.1.Final-java21-jakarta` en `dependencyMa
 </dependency>
 ```
 
-La aplicación aporta un bean `RuntimeEnvironment` con los BPMN y el callback de usuarios. Si hay un único candidato y falta un `RuntimeManager`, el starter crea un gestor singleton y lo cierra con el contexto. Fijá `jbpm.runtime.id` de forma estable. Para persistir, configurá además la unidad JPA, la fábrica de entidades y JTA. El laboratorio usa infraestructura de prueba y no configura automáticamente Spring Data.
+La aplicación configura `spring.datasource.*`, declara un bean `UserGroupCallback` con sus usuarios y grupos, y deja sus BPMN en `src/main/resources/processes/`. El starter crea:
+
+- Narayana como gestor de transacciones de Spring y del motor. `@Transactional` confirma o revierte juntos los datos de la aplicación y el proceso.
+- Un pool [Agroal](https://agroal.github.io) que participa en esas transacciones. Se ajusta con `spring.datasource.agroal.*`.
+- La unidad JPA de jBPM, `jbpmEntityManagerFactory`, separada de la que Boot crea para la aplicación.
+- `RuntimeManager`, `TaskService` y `AuditLogService`, listos para inyectar.
+
+Cada bean cede ante uno propio. Un `RegisterableItemsFactory` propio registra work item handlers y listeners. Si la aplicación declara su `RuntimeEnvironment`, el starter solo crea el `RuntimeManager`.
+
+| Propiedad | Valor por defecto | Uso |
+| --- | --- | --- |
+| `jbpm.runtime.id` | `default-singleton` | Se guarda con cada proceso. Fijalo y no lo cambies con procesos pendientes |
+| `jbpm.runtime.strategy` | `singleton` | También `per-process-instance` y `per-request` |
+| `jbpm.processes` | `classpath*:processes/**/*.bpmn2` y `.bpmn` | Dónde buscar los procesos |
+| `jbpm.jpa.properties[...]` | vacío | Propiedades de Hibernate para la unidad de jBPM |
+| `jbpm.transaction.log-dir` | `transaction-logs` | Registro de Narayana. Uno por instancia de la aplicación |
+| `jbpm.transaction.node-id` | `1` | Identificador de Narayana, único por instancia |
+
+Límites:
+
+- El esquema no se crea ni se modifica. En producción usá los scripts de `jbpm-db-scripts`, sin la variante `springboot`. Para desarrollo sirve `jbpm.jpa.properties[hibernate.hbm2ddl.auto]=create`.
+- H2 2.x necesita `;NON_KEYWORDS=VALUE` en la URL.
+- Está probado con una sola base de datos por transacción. El starter no arranca la recuperación de Narayana, necesaria si se suma otro recurso XA, como una cola JMS.
+- Para usar el motor en memoria, sin base de datos, excluí `AgroalDataSourceAutoConfiguration` y `DataSourceAutoConfiguration`, como hace [la prueba](src/test/java/org/jbpm/boot/JbpmAutoConfigurationTest.java).
+
+Las [pruebas de persistencia](src/test/java/org/jbpm/boot/JbpmPersistenceTest.java) usan H2. Para otra base vacía y descartable, porque recrean el esquema:
+
+```bash
+mvn "${args[@]}" -f jakarta/pom.xml test -Dtest=JbpmPersistenceTest \
+  "-DargLine=-Dspring.datasource.url=jdbc:postgresql://localhost/prueba -Dspring.datasource.username=u -Dspring.datasource.password=p"
+```
 
 ## PostgreSQL
 

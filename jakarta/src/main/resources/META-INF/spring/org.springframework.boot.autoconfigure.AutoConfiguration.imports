@@ -1,1 +1,2 @@
 org.jbpm.boot.JbpmAutoConfiguration
+org.jbpm.boot.JbpmTransactionAutoConfiguration

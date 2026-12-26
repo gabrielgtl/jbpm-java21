@@ -1,5 +1,10 @@
 # Usar jBPM 7.74.1 con Java 21 desde tu pom.xml
 
+> Esta guía describe la versión `javax` (`7.74.1.Final-java21`), que se instala
+> desde la rama `migration/java21-7.74.1`. En la rama `migration/java21-jakarta`
+> la versión es `7.74.1.Final-java21-jakarta` y hay que ejecutar primero
+> `jakarta/tools/prepare.sh`: seguí [jakarta/README.md](jakarta/README.md).
+
 Para probar el motor embebido en una PC, cloná la rama privada, instalá sus
 artefactos con Maven e importá su BOM en el POM de tu aplicación. El fork
 parte del tag comunitario `7.74.1.Final` y publica los módulos de jBPM como
