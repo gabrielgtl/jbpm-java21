@@ -26,8 +26,8 @@ import java.util.ServiceLoader;
 import java.util.Set;
 
 import javax.security.auth.Subject;
-import javax.security.jacc.PolicyContext;
 
+import jakarta.security.jacc.PolicyContext;
 import org.jbpm.services.task.identity.adapter.UserGroupAdapter;
 import org.kie.api.task.UserGroupCallback;
 import org.slf4j.Logger;

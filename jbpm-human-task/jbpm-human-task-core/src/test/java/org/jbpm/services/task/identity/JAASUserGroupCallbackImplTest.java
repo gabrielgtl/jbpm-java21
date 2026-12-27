@@ -27,6 +27,8 @@ import java.util.List;
 
 import javax.security.auth.Subject;
 
+import jakarta.security.jacc.PolicyContext;
+import jakarta.security.jacc.PolicyContextHandler;
 import org.junit.After;
 import org.junit.Test;
 
@@ -70,6 +72,37 @@ public class JAASUserGroupCallbackImplTest {
         JAASUserGroupCallbackImpl callback = callbackFor(subjectWith(principal("john"), roles));
 
         assertThat(callback.getGroupsForUser("john")).containsExactly("managers", "users");
+    }
+
+    @Test
+    public void subjectComesFromTheJakartaPolicyContext() throws Exception {
+        Subject subject = subjectWith(principal("john"));
+        registerContainerSubject(subject);
+        try {
+            assertThat(new JAASUserGroupCallbackImpl("Roles").getSubjectFromContainer()).isSameAs(subject);
+        } finally {
+            registerContainerSubject(null);
+        }
+    }
+
+    private static void registerContainerSubject(Subject subject) throws Exception {
+        String subjectKey = "javax.security.auth.Subject.container";
+        PolicyContext.registerHandler(subjectKey, new PolicyContextHandler() {
+            @Override
+            public Object getContext(String key, Object data) {
+                return subject;
+            }
+
+            @Override
+            public String[] getKeys() {
+                return new String[]{subjectKey};
+            }
+
+            @Override
+            public boolean supports(String key) {
+                return subjectKey.equals(key);
+            }
+        }, true);
     }
 
     private static Class<?> aclGroupOrNull() {

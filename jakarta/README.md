@@ -137,6 +137,8 @@ Un WAR propio necesita lo mismo que el de prueba:
 - El módulo `jdk.dynalink` en [jboss-deployment-structure.xml](../jbpm-services/jbpm-services-ejb/jbpm-services-ejb-impl/src/test/resources/jboss-deployment-structure.xml). MVEL lo usa.
 - `NON_KEYWORDS=VALUE` en la URL si la base es H2 2.x, porque el esquema tiene columnas `value`.
 
+El callback de usuarios `jaas` (`-Dorg.jbpm.ht.callback=jaas`) lee el usuario conectado, pero no sus roles: el `Subject` de WildFly 36 solo trae el nombre. Se comprobó con un WAR protegido y un usuario con rol. Para que las tareas por grupo funcionen, registrá un `UserGroupAdapter` o usá otro callback (`db`, `ldap`, `props`).
+
 Las pruebas EJB no se actualizaban desde 2017 a 2019 y varias esperaban el comportamiento de entonces. Se alinearon con las equivalentes de `jbpm-kie-services` y `jbpm-executor`. `EjbTimerServiceIntegrationTest` sigue omitida, como en el proyecto original.
 
 ## Pendientes antes de desplegar
